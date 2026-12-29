@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" data-luz="dia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuarto</title>
+<meta name="claude:search" content="Portfolio personal en forma de habitación 3D. Se gira y se entra en ella: el ordenador abre un escritorio con proyectos y un juego de la serpiente, y la estantería guarda libros que se abren y se leen pasando páginas, una carpeta de estudios, otra de experiencia laboral, un tocadiscos y un globo terráqueo con los países visitados. Una pizarra de corcho reúne una investigación sobre metafísica con fotos, documentos e hilos. Colores vivos y una barra de tiempo que mueve el sol y la luna por la ventana. Diorama isométrico interactivo hecho con Three.js.">
+<meta name="description" content="Un portfolio que se recorre como una habitación.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 30 9v14l-14 7L2 23V9z' fill='%234a5fb8'/%3E%3Cpath d='m2 23 14-7 14 7-14 7z' fill='%23dfa463'/%3E%3C/svg%3E">
+<link rel="preload" href="fuentes/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilo.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body data-vista="fuera">
+<h1 id="rotulo">Mi cuarto</h1>
+<main id="pantalla" inert aria-label="Ordenador"></main>
+<div id="escena" aria-hidden="true"></div>
+<p id="aviso" role="status">Preparando la habitación…</p>
+
+<button id="entrar" class="boton" hidden>Entrar en la habitación</button>
+<p id="pista" hidden><span class="raton">Arrastra para girarla, haz clic para entrar</span><span class="dedo">Desliza para girarla, toca para entrar</span></p>
+
+<button id="resaltar" class="redondo" aria-pressed="false" aria-label="Resaltar los objetos que se pueden tocar" title="Resaltar objetos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+<div id="barra" hidden>
+  <div id="tiempo" role="group" aria-label="Hora de la habitación">
+    <p><output id="ahora" for="hora">12:00</output> Madrid</p>
+    <input id="hora" type="range" min="0" max="1439" step="1" value="720" aria-label="Hora del día">
+    <button id="restablecer" disabled>Hora actual</button>
+  </div>
+</div>
+<div id="senales" hidden></div>
+<div id="paises" aria-hidden="true"></div>
+<p id="viajes" class="solo-voz" hidden></p>
+<nav id="piezas" class="solo-voz" aria-label="Piezas de la pizarra" hidden></nav>
+<button id="volver" class="redondo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg></button>
+<div id="etiqueta" aria-hidden="true"></div>
+
+<!-- Los textos se leen en el papel 3D; esta copia es para el teclado y los lectores de pantalla. -->
+<aside id="hoja" hidden aria-live="polite"></aside>
+<aside id="musica" aria-label="Tocadiscos" hidden></aside>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+# Mi cuarto
+
+Portfolio en forma de habitación 3D.
+
+Se puede visitar en https://carl0xfabcol.github.io/micuarto/
+
+## Verlo
+
+Los navegadores no cargan módulos abriendo el archivo directamente, así que hace falta un servidor local:
+
+    cd micuarto
+    python3 -m http.server 8000
+
+Después abre http://localhost:8000
+
+## Cambiar el contenido
+
+| Archivo | Qué hay dentro |
+| --- | --- |
+| `contenido/perfil.js` | Rótulo, nombre, presentación, GitHub, LinkedIn y correo |
+| `contenido/proyectos.js` | Lo que hay en la carpeta «Proyectos» del ordenador |
+| `contenido/libros.js` | Libros de la estantería |
+| `contenido/estudios.js` | Fichas de la carpeta de estudios |
+| `contenido/experiencia.js` | Fichas de la carpeta de experiencia laboral |
+| `contenido/musica.js` | El disco del tocadiscos |
+| `contenido/viajes.js` | Países pintados en el globo terráqueo |
+| `contenido/pizarra.js` | Papeles e hilos de la pizarra de corcho |
+| `contenido/pizarra/` | Fotos de la pizarra |
+| `contenido/capturas/` | Imágenes de los proyectos |
+
+Cada archivo explica sus campos al principio. La estantería se recoloca sola: el grosor de cada libro sale de sus páginas.
+
+El tocadiscos pone el vídeo oficial de YouTube. Si tienes la canción en MP3, guárdala en `contenido/musica/` y escribe la ruta en el campo `archivo` de `contenido/musica.js`.
+
+## Publicarlo
+
+Es una web estática y no hay que compilar nada: GitHub Pages sirve la rama `main` tal cual, y cada `git push` actualiza la web.
+
+## Código
+
+- `js/habitacion.js`: suelo, paredes y muebles
+- `js/estanteria.js`: libros, carpetas y adornos
+- `js/globo.js`, `js/mundo.js`: globo terráqueo y datos del mapa
+- `js/pizarra.js`: corcho, papeles, chinchetas e hilos
+- `js/exterior.js`: el pueblo en 3D que se ve por la ventana
+- `js/ordenador.js`, `js/serpiente.js`: escritorio y juego
+- `js/lector.js`: libros y carpetas abiertos, páginas que se pasan y fichas de la pizarra
+- `js/papel.js`: reparte los textos en páginas y los pinta
+- `js/hoja.js`: copia en HTML de esos textos, para el teclado y los lectores de pantalla
+- `js/musica.js`: tocadiscos
+- `js/tiempo.js`: hora de Madrid y recorrido del sol y la luna
+- `js/resaltar.js`: contorno de los objetos que se pueden tocar
+- `js/main.js`: cámara, luces, clics y navegación
+
+El mapa sale de Natural Earth (dominio público). Three.js (MIT) está en `vendor/`; las tipografías Gabarito, Literata y Reenie Beanie (OFL) y Special Elite (Apache 2.0), en `fuentes/`. Las imágenes de la pizarra son de dominio público, salvo la foto de Juan Maldacena (CC BY 3.0) y la de santa Teresa (CC BY-SA 4.0); el crédito de cada una está en `contenido/pizarra.js` y sale en su hoja.

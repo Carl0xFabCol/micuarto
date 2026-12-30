@@ -51,6 +51,7 @@ Es una web estática y no hay que compilar nada: GitHub Pages sirve la rama `mai
 - `js/papel.js`: reparte los textos en páginas y los pinta
 - `js/hoja.js`: copia en HTML de esos textos, para el teclado y los lectores de pantalla
 - `js/musica.js`: tocadiscos
+- `js/unir.js`: junta las piezas fijas de cada mueble para dibujar menos; lo que se mueva por su cuenta tiene que llevar `userData.suelto` o `accion`
 - `js/nitidez.js`: baja la resolución si el equipo va lento
 - `js/tiempo.js`: hora de Madrid y recorrido del sol y la luna
 - `js/resaltar.js`: contorno de los objetos que se pueden tocar

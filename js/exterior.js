@@ -9,35 +9,60 @@ const FONDO = 52;
 
 /* ---------- geometría ---------- */
 
+const COLORES = new Map(); // leer un color escrito como texto es lento y aquí se repiten miles de veces
+const rgb = (c) => COLORES.get(c) ?? COLORES.set(c, new THREE.Color(c).toArray()).get(c);
+const LISA = [0, 0, -1];
+
 function taller() {
-  const pos = [], nor = [], col = [], cel = [];
-  const color = new THREE.Color(), a = new THREE.Vector3(), b = new THREE.Vector3();
-  // «celda» lleva la rejilla de ventanas de una fachada; -1 es una superficie lisa y -2, una nube.
-  const triangulo = (p, q, r, c, celda) => {
-    a.subVectors(q, p);
-    b.subVectors(r, p);
-    a.cross(b).normalize();
-    color.set(c);
-    [p, q, r].forEach((v, i) => {
-      pos.push(v.x, v.y, v.z);
-      nor.push(a.x, a.y, a.z);
-      col.push(color.r, color.g, color.b);
-      cel.push(...(Array.isArray(celda) ? celda[i] : [0, 0, celda ?? -1]));
-    });
+  let cabe = 1 << 18, n = 0; // vértices
+  let pos, nor, col, cel;
+  const crecer = () => ([pos, nor, col, cel] = [pos, nor, col, cel].map((viejo) => {
+    const nuevo = new Float32Array(cabe * 3);
+    if (viejo) nuevo.set(viejo);
+    return nuevo;
+  }));
+  crecer();
+  // «celda» lleva la rejilla de ventanas de una fachada, una por vértice; [0, 0, -1] es una superficie lisa y [0, 0, -2], una nube.
+  const tri = (ax, ay, az, bx, by, bz, cx, cy, cz, c, k0, k1, k2) => {
+    if (n + 3 > cabe) (cabe *= 2), crecer();
+    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+    (nx *= l), (ny *= l), (nz *= l);
+    let i = n * 3;
+    n += 3;
+    pos[i] = ax, pos[i + 1] = ay, pos[i + 2] = az, pos[i + 3] = bx, pos[i + 4] = by, pos[i + 5] = bz, pos[i + 6] = cx, pos[i + 7] = cy, pos[i + 8] = cz;
+    for (const k of [k0, k1, k2]) {
+      nor[i] = nx, nor[i + 1] = ny, nor[i + 2] = nz;
+      col[i] = c[0], col[i + 1] = c[1], col[i + 2] = c[2];
+      cel[i] = k[0], cel[i + 1] = k[1], cel[i + 2] = k[2];
+      i += 3;
+    }
   };
-  const cara = (p, q, r, s, c, celda) => {
-    triangulo(p, q, r, c, Array.isArray(celda) ? [celda[0], celda[1], celda[2]] : celda);
-    triangulo(p, r, s, c, Array.isArray(celda) ? [celda[0], celda[2], celda[3]] : celda);
+  const triangulo = (p, q, r, c, k0 = LISA, k1 = LISA, k2 = LISA) => tri(p.x, p.y, p.z, q.x, q.y, q.z, r.x, r.y, r.z, rgb(c), k0, k1, k2);
+  const cara = (p, q, r, s, c, k = [LISA, LISA, LISA, LISA]) => {
+    triangulo(p, q, r, c, k[0], k[1], k[2]);
+    triangulo(p, r, s, c, k[0], k[2], k[3]);
   };
+  const planas = new Map(); // geometrías ya pasadas a triángulos sueltos
   return {
     cara, triangulo,
-    suelta(geo, m, c, celda = -1) {
-      const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, v = [0, 1, 2].map(() => new THREE.Vector3());
-      for (let i = 0; i < p.count; i += 3) triangulo(...v.map((x, j) => x.fromBufferAttribute(p, i + j).applyMatrix4(m)), c, celda);
+    suelta(geo, m, c, tipo = -1) {
+      if (!planas.has(geo)) planas.set(geo, (geo.index ? geo.toNonIndexed() : geo).attributes.position.array);
+      const p = planas.get(geo), e = m.elements, k = [0, 0, tipo], color = rgb(c), v = [];
+      for (let i = 0; i < p.length; i += 9) {
+        for (let j = 0; j < 9; j += 3) {
+          const x = p[i + j], y = p[i + j + 1], z = p[i + j + 2];
+          v[j] = e[0] * x + e[4] * y + e[8] * z + e[12];
+          v[j + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+          v[j + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        }
+        tri(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], color, k, k, k);
+      }
     },
     acabar() {
       const g = new THREE.BufferGeometry();
-      for (const [n, d] of Object.entries({ position: pos, normal: nor, color: col, celda: cel })) g.setAttribute(n, new THREE.Float32BufferAttribute(d, 3));
+      for (const [nombre, d] of Object.entries({ position: pos, normal: nor, color: col, celda: cel })) g.setAttribute(nombre, new THREE.BufferAttribute(d.slice(0, n * 3), 3));
       return g;
     },
   };
@@ -128,11 +153,12 @@ function construir() {
     arbol((r() * 2 - 1) * ancho(d), d, 0.22 + r() * 0.26);
   }
   // Nubes
+  const nube = new THREE.IcosahedronGeometry(1, 2);
   for (let i = 0; i < 13; i++) {
     const d = 38 + r() * 9, x = -44 + i * 7.2 + r() * 3, y = 2.3 + r() * 2.6, s = 0.55 + r() * 0.6;
     for (let k = 0, n = 4 + Math.floor(r() * 3); k < n; k++) {
       const q = k / (n - 1) - 0.5, g = s * (1 - Math.abs(q) * 0.9) * (0.75 + r() * 0.4);
-      t.suelta(new THREE.IcosahedronGeometry(1, 2), M.makeScale(g * 1.25, g * 0.62, g).setPosition(x + q * s * 4.4, y + g * 0.3, -d + r()), "#ffffff", -2);
+      t.suelta(nube, M.makeScale(g * 1.25, g * 0.62, g).setPosition(x + q * s * 4.4, y + g * 0.3, -d + r()), "#ffffff", -2);
     }
   }
   return t.acabar();

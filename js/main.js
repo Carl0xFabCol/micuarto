@@ -98,9 +98,9 @@ await avance(74);
 const [everest] = await Promise.all([cargarFoto("contenido/cuadros/everest.webp"), document.fonts.load("700 40px Gabarito").catch(() => {}), document.fonts.load("500 40px Gabarito").catch(() => {})]);
 await avance(82);
 const cuarto = crearHabitacion(everest);
-await avance(90);
+await avance(88);
 const estanteria = crearEstanteria(libros, viajes);
-await avance(96);
+await avance(91);
 cuarto.raiz.add(estanteria.grupo);
 cuarto.muebles.splice(2, 0, estanteria.grupo);
 escena.add(cuarto.raiz);
@@ -1057,6 +1057,33 @@ addEventListener("resize", () => {
   }
 });
 
+/* ---------- ensayo: lo que la gráfica tiene que preparar se hace con la pantalla de carga puesta ---------- */
+
+if (seLee(vistaDe(leerRuta()))) await pedirLetras();
+{
+  const { desde, hacia } = encuadre(leerRuta() === "fuera" ? "fuera" : "dentro");
+  camara.position.copy(desde);
+  camara.lookAt(hacia);
+  // Los programas se preparan en segundo plano si el navegador sabe; si se atasca, se sigue sin esperar.
+  await Promise.race([renderer.compileAsync(escena, camara), new Promise((s) => setTimeout(s, 6000))]).catch(() => {});
+  await avance(94);
+  const mapas = new Set();
+  escena.traverse((o) => o.isMesh && [o.material].flat().forEach((m) => m.map && mapas.add(m.map)));
+  let i = 0;
+  for (const m of mapas) {
+    renderer.initTexture(m);
+    if (++i % 6 === 0) await avance(94 + (3 * i) / mapas.size);
+  }
+  await avance(97);
+  // Un primer dibujo que no se ve, para que la entrada empiece sin tirones.
+  $("escena").style.visibility = "hidden";
+  renderer.shadowMap.needsUpdate = true;
+  cuarto.exterior.colocar(camara);
+  renderer.render(escena, camara);
+  await avance(99);
+  $("escena").style.visibility = "";
+}
+
 let paredesListas = quieto;
 let ultimo = performance.now();
 let plantado = 0; // segundos que lleva el disco sin girar en pantalla
@@ -1098,7 +1125,7 @@ renderer.setAnimationLoop((ahora) => {
       mueve = pinta = true;
     }
     p.g.scale.y = 0.036 + 0.964 * suave(p.h);
-    p.g.children.forEach((c, i) => i > 3 && (c.visible = p.h > 0.04));
+    p.g.children.forEach((c, i) => i > 0 && (c.visible = p.h > 0.04));
   }
   nitidez(ahora, mueve || pinta);
   if (mueve || pinta) {
@@ -1116,7 +1143,6 @@ renderer.setAnimationLoop((ahora) => {
 /* ---------- entrada: se levantan las paredes y caen los muebles ---------- */
 
 const inicio = leerRuta();
-if (seLee(vistaDe(inicio))) await pedirLetras();
 terminar();
 pedirLetras();
 setTimeout(() => repintarPizarra(LEJOS), quieto || inicio !== "fuera" ? 300 : 3200);

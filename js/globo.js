@@ -105,6 +105,7 @@ export function crearGlobo(viajes) {
 
   // El cardán se inclina con la latitud, sujeto por los lados a la horquilla; la tierra gira dentro con la longitud.
   const montura = new THREE.Group(), cardan = new THREE.Group(), tierra = new THREE.Group();
+  cardan.userData.suelto = tierra.userData.suelto = true;
   const piel = new THREE.MeshStandardMaterial({ map: mapa(1024, visitados), roughness: 0.62 });
   const horquilla = malla(new THREE.TorusGeometry(0.135, 0.006, 10, 48, Math.PI), mat("#27325e"));
   horquilla.rotation.z = Math.PI;

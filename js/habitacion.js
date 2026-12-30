@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from "../vendor/three/RoundedBoxGeometry.js";
 import { texturaSuelo, texturaAlfombra, texturaCuadro, texturaHalo, azar } from "./texturas.js";
 import { crearExterior } from "./exterior.js";
 import { crearPizarra } from "./pizarra.js";
+import { unir } from "./unir.js";
 
 export const ANCHO = 6, FONDO = 5, ALTO = 2.8, GROSOR = 0.12;
 export const PANTALLA = { x: 0.12, y: 1.36, z: -2.13, ancho: 1.12, alto: 0.7 };
@@ -11,8 +12,12 @@ const ZOCALO = 1.0; // altura a la que cambia la pintura de la pared
 
 const materiales = new Map();
 export function mat(color, extra) {
-  const clave = color + JSON.stringify(extra ?? "");
-  if (!materiales.has(clave)) materiales.set(clave, new THREE.MeshStandardMaterial({ color, roughness: 0.78, ...extra }));
+  const acabado = JSON.stringify(extra ?? ""), clave = color + acabado;
+  if (!materiales.has(clave)) {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.78, ...extra });
+    m.userData.acabado = acabado; // para unir.js: estos materiales no cambian nunca
+    materiales.set(clave, m);
+  }
   return materiales.get(clave);
 }
 const m = (c) => (typeof c === "string" ? mat(c) : c);
@@ -37,6 +42,7 @@ const grupo = (x, y, z, ...hijos) => {
   if (hijos.length) g.add(...hijos);
   return g;
 };
+const suelto = (g) => Object.assign(g.userData, { suelto: true }) && g; // se mueve por su cuenta: unir.js no lo junta con el resto
 const accion = (g, id, nombre) => Object.assign(g.userData, { accion: id, nombre }) && g;
 
 const C = {
@@ -47,8 +53,9 @@ const C = {
 /* ---------- paredes ---------- */
 
 // Cada pared se construye mirando a +z con su base en y=0, para poder plegarla escalando en vertical.
+// Su primer hijo es el muro, que es lo único que se ve de una pared plegada.
 function pared(largo, hueco) {
-  const g = new THREE.Group();
+  const g = suelto(new THREE.Group());
   g.add(malla(new THREE.BoxGeometry(largo, ZOCALO, GROSOR), C.paredBaja, 0, ZOCALO / 2, -GROSOR / 2));
   const f = new THREE.Shape();
   f.moveTo(-largo / 2, 0).lineTo(largo / 2, 0).lineTo(largo / 2, ALTO - ZOCALO).lineTo(-largo / 2, ALTO - ZOCALO).closePath();
@@ -61,7 +68,7 @@ function pared(largo, hueco) {
   g.add(malla(new THREE.ExtrudeGeometry(f, { depth: GROSOR, bevelEnabled: false }), C.pared, 0, ZOCALO, -GROSOR));
   g.add(malla(new THREE.BoxGeometry(largo, 0.03, GROSOR + 0.012), C.canto, 0, ALTO + 0.015, -GROSOR / 2));
   g.add(malla(new THREE.BoxGeometry(largo, 0.1, 0.03), C.blanco, 0, 0.05, 0.01));
-  return g;
+  return new THREE.Group().add(g);
 }
 
 function cuadro(w, h, mapa, x, y, marco = C.blanco) {
@@ -218,7 +225,7 @@ function ordenador() {
   const g = accion(grupo(x, 0, z), "ordenador", "Ordenador");
   // La pantalla es un hueco: borra lo pintado y deja ver el escritorio HTML, que está detrás del lienzo.
   const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshBasicMaterial({ color: 0, opacity: 0, transparent: true, blending: THREE.NoBlending, toneMapped: false }));
-  const cabezal = grupo(0, y, 0, caja(ancho + 0.07, alto + 0.07, 0.045, C.tinta, 0, 0, -0.026, 0.02), caja(0.4, 0.4, 0.07, C.tinta, 0, 0, -0.07, 0.03), pantalla);
+  const cabezal = suelto(grupo(0, y, 0, caja(ancho + 0.07, alto + 0.07, 0.045, C.tinta, 0, 0, -0.026, 0.02), caja(0.4, 0.4, 0.07, C.tinta, 0, 0, -0.07, 0.03), pantalla));
   g.add(cabezal, caja(0.07, 0.42, 0.04, "#c9d2f7", 0, y - 0.36, -0.1), caja(0.4, 0.018, 0.24, "#c9d2f7", 0, 0.787, -0.06, 0.008));
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.9), new THREE.MeshBasicMaterial({ map: texturaHalo("rgba(255,220,130,A)", 0.6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
   halo.position.set(0, y, -0.355);
@@ -255,7 +262,7 @@ function armario() {
   });
   g.add(caja(0.42, 0.1, 0.36, "#4a5fb8", -0.26, 0.69, 0, 0.04), caja(0.4, 0.09, 0.34, "#f6b7a4", -0.26, 0.785, 0, 0.04), caja(0.44, 0.3, 0.38, C.coral, 0.26, 0.3, 0, 0.02), caja(0.4, 0.26, 0.36, C.blanco, -0.26, 0.28, 0, 0.02));
   const puertas = [-1, 1].map((s) => {
-    const p = grupo((s * w) / 2, 0.14 + (h - 0.12) / 2, d / 2 + 0.012);
+    const p = suelto(grupo((s * w) / 2, 0.14 + (h - 0.12) / 2, d / 2 + 0.012));
     const pw = w / 2 - 0.006;
     p.add(caja(pw, h - 0.12, 0.028, c, (-s * pw) / 2, 0, 0), caja(pw - 0.13, h - 0.28, 0.012, C.madera, (-s * pw) / 2, 0, 0.014), caja(0.022, 0.2, 0.03, C.tinta, -s * (pw - 0.055), 0, 0.03));
     p.userData.lado = s;
@@ -318,5 +325,6 @@ export function crearHabitacion(everest) {
   const lecho = cama();
   const muebles = [alfombra, lecho, noche.g, mesa.g, ropero.g, silla(), pc.g, planta(), puf];
   raiz.add(...muebles);
+  [...paredes.map((p) => p.g), ...muebles].forEach(unir);
   return { raiz, paredes, muebles, estorban: [lecho, noche.g], pizarra, ventana: ventana.grupo, exterior: ventana.exterior, lamparas: [noche.lampara, mesa.flexo], ordenador: pc.g, armario: ropero.g, puertas: ropero.puertas, pantalla: pc.pantalla, cabezal: pc.cabezal, brillos: [noche.pantalla, mesa.foco], halo: pc.halo };
 }

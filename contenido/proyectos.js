@@ -94,7 +94,7 @@ export const proyectos = [
       "El mercado de divisas deja elegir la moneda base y recalcula con ella todos los precios y las gráficas.",
       "Rehíce el juego por completo: la interfaz, el servidor, el diseño y las mecánicas. Ya no está en marcha, así que los datos de la captura son simulados.",
     ],
-    tecnologias: ["Vue", "TypeScript", "Pinia", "Tailwind", "Chart.js"],
+    tecnologias: ["Vue", "TypeScript", "Pinia", "Tailwind", "Chart.js", "Node.js", "Strapi"],
     imagen: "contenido/capturas/eps.jpg",
     color: "#6b3df5",
   },

@@ -1,6 +1,6 @@
 // El escritorio del ordenador. Es HTML normal; js/main.js lo mantiene pegado al monitor 3D.
-import { proyectos } from "../contenido/proyectos.js";
-import { perfil } from "../contenido/perfil.js";
+import { proyectos, perfil } from "./contenido.js";
+import { t, enumerar, idioma } from "./idioma.js";
 import { lienzo, dibujar } from "./texturas.js";
 import { crearSerpiente } from "./serpiente.js";
 
@@ -28,13 +28,13 @@ const ICONOS = {
 };
 const web = (d) => (!d ? "" : /^https?:/.test(d) ? d : "https://" + d);
 const APPS = [
-  { id: "proyectos", nombre: "Proyectos", abrir: appProyectos, sitio: [16, 5, 80, 88] },
+  { id: "proyectos", nombre: t("Proyectos"), abrir: appProyectos, sitio: [16, 5, 80, 88] },
   { id: "github", nombre: "GitHub", enlace: web(perfil.github), abrir: () => sinEnlace("GitHub", "github"), sitio: [28, 24, 46, 40] },
   { id: "linkedin", nombre: "LinkedIn", enlace: web(perfil.linkedin), abrir: () => sinEnlace("LinkedIn", "linkedin"), sitio: [31, 28, 46, 40] },
-  { id: "sobre", nombre: "Sobre mí", abrir: appSobre, sitio: [28, 12, 48, 66] },
-  { id: "serpiente", nombre: "Serpiente", abrir: crearSerpiente, sitio: [30, 7, 50, 84] },
-  { id: "papelera", nombre: "Papelera", abrir: appPapelera, sitio: [22, 16, 54, 58] },
-  { id: "notas", nombre: "notas.txt", abrir: () => ({ nodo: el("p", { class: "bloc", tabindex: 0 }, "miedo") }), sitio: [34, 20, 40, 46], borrado: true }, // empieza en la papelera
+  { id: "sobre", nombre: t("Sobre mí"), abrir: appSobre, sitio: [28, 12, 48, 66] },
+  { id: "serpiente", nombre: t("Serpiente"), abrir: crearSerpiente, sitio: [30, 7, 50, 84] },
+  { id: "papelera", nombre: t("Papelera"), abrir: appPapelera, sitio: [22, 16, 54, 58] },
+  { id: "notas", nombre: t("notas.txt"), abrir: () => ({ nodo: el("p", { class: "bloc", tabindex: 0 }, t("miedo")) }), sitio: [34, 20, 40, 46], borrado: true }, // empieza en la papelera
 ];
 
 // Todo lo que puede ir a la papelera: los iconos del escritorio y las carpetas de proyectos.
@@ -51,7 +51,7 @@ const cosa = (id) => COSAS.find((c) => c.id === id);
 /* ---------- programas ---------- */
 
 function portada(p) {
-  if (p.imagen) return el("img", { class: "portada", src: p.imagen, alt: `Captura de ${p.titulo}` });
+  if (p.imagen) return el("img", { class: "portada", src: p.imagen, alt: t("Captura de {titulo}", p) });
   const c = lienzo(1000, 400, (ctx, w, h) => {
     ctx.fillStyle = p.color || "#5f78d6";
     ctx.fillRect(0, 0, w, h);
@@ -69,37 +69,37 @@ const dibujo = (marca) => {
 
 // La carpeta «Proyectos»: dentro hay una carpeta por proyecto y se entra en ellas sin cambiar de ventana.
 function appProyectos({ arrastrar }) {
-  const atras = el("button", { class: "atras", "aria-label": "Volver a Proyectos", onclick: () => listar(true) });
+  const atras = el("button", { class: "atras", "aria-label": t("Volver a Proyectos"), onclick: () => listar(true) });
   const ruta = el("p", { role: "status" });
   const dentro = el("div", { class: "dentro" });
   let ultimo = null;
 
   function listar(enfocar) {
     atras.disabled = true;
-    ruta.textContent = "Proyectos";
+    ruta.textContent = t("Proyectos");
     const hay = COSAS.filter((c) => c.proyecto && !c.borrado);
     const carpetas = hay.map((c) => {
       const b = el("button", { onclick: () => ver(c) }, dibujo(c.icono), el("span", {}, c.nombre));
       arrastrar(b, c);
       return b;
     });
-    dentro.replaceChildren(carpetas.length ? el("div", { class: "carpetas" }, carpetas) : el("p", { class: "texto" }, proyectos.length ? "La carpeta está vacía. Los proyectos están en la papelera." : "La carpeta está vacía. Añade tu primer proyecto en contenido/proyectos.js."));
+    dentro.replaceChildren(carpetas.length ? el("div", { class: "carpetas" }, carpetas) : el("p", { class: "texto" }, t(proyectos.length ? "La carpeta está vacía. Los proyectos están en la papelera." : "La carpeta está vacía. Añade tu primer proyecto en contenido/proyectos.js.")));
     if (enfocar) carpetas[hay.indexOf(ultimo)]?.focus();
   }
   function ver(c) {
     const p = c.proyecto;
     ultimo = c;
     atras.disabled = false;
-    ruta.textContent = `Proyectos / ${p.titulo}`;
+    ruta.textContent = `${t("Proyectos")} / ${p.titulo}`;
     dentro.replaceChildren(el("article", { class: "ficha" },
       portada(p),
       el("div", { class: "texto" },
-        p.ejemplo && el("p", { class: "ejemplo" }, "Proyecto de ejemplo"),
+        p.ejemplo && el("p", { class: "ejemplo" }, t("Proyecto de ejemplo")),
         el("h2", {}, p.titulo),
         el("p", { class: "resumen" }, p.resumen),
-        (p.descripcion ?? []).map((t) => el("p", {}, t)),
-        el("p", { class: "tecnologias" }, (p.tecnologias?.length ? "Hecho con " + new Intl.ListFormat("es").format(p.tecnologias) + ", " : "") + p.anio),
-        el("div", { class: "enlaces" }, (p.enlaces ?? []).map((e) => el("a", { class: "boton", href: web(e.url), target: "_blank", rel: "noopener" }, e.texto || "Ver el proyecto"))))));
+        (p.descripcion ?? []).map((x) => el("p", {}, x)),
+        el("p", { class: "tecnologias" }, (p.tecnologias?.length ? t("Hecho con {lista}, ", { lista: enumerar(p.tecnologias) }) : "") + p.anio),
+        el("div", { class: "enlaces" }, (p.enlaces ?? []).map((e) => el("a", { class: "boton", href: web(e.url), target: "_blank", rel: "noopener" }, e.texto || t("Ver el proyecto")))))));
     dentro.scrollTop = 0;
     atras.focus();
   }
@@ -111,41 +111,41 @@ function appProyectos({ arrastrar }) {
 function appPapelera({ restaurar, arrastrar }) {
   let elegido = null;
   const lista = el("div", { class: "dentro" }), estado = el("p", { role: "status" });
-  const boton = el("button", { class: "restaurar", onclick: () => restaurar(elegido) }, "Restaurar");
+  const boton = el("button", { class: "restaurar", onclick: () => restaurar(elegido) }, t("Restaurar"));
   function pintar(aviso) {
     const hay = COSAS.filter((c) => c.borrado);
     if (!elegido?.borrado) elegido = null;
     boton.disabled = !elegido;
-    estado.textContent = aviso ?? (elegido ? elegido.nombre : hay.length === 1 ? "1 elemento" : `${hay.length} elementos`);
+    estado.textContent = aviso ?? (elegido ? elegido.nombre : hay.length === 1 ? t("1 elemento") : t("{n} elementos", { n: hay.length }));
     lista.replaceChildren(hay.length
       ? el("div", { class: "carpetas" }, hay.map((c) => {
-        const b = el("button", { "aria-pressed": elegido === c, onclick: () => { elegido = elegido === c ? null : c; pintar(); lista.querySelectorAll("button")[hay.indexOf(c)]?.focus(); }, ondblclick: () => { elegido = c; pintar("Restaura el archivo para poder abrirlo"); } }, dibujo(c.icono), el("span", {}, c.nombre));
+        const b = el("button", { "aria-pressed": elegido === c, onclick: () => { elegido = elegido === c ? null : c; pintar(); lista.querySelectorAll("button")[hay.indexOf(c)]?.focus(); }, ondblclick: () => { elegido = c; pintar(t("Restaura el archivo para poder abrirlo")); } }, dibujo(c.icono), el("span", {}, c.nombre));
         arrastrar(b, c);
         return b;
       }))
-      : el("p", { class: "texto" }, "La papelera está vacía. Arrastra aquí lo que quieras tirar."));
+      : el("p", { class: "texto" }, t("La papelera está vacía. Arrastra aquí lo que quieras tirar.")));
   }
   pintar();
   return { nodo: el("div", { class: "explorador" }, el("div", { class: "camino" }, boton, estado), lista), refrescar: pintar };
 }
 
 function sinEnlace(nombre, campo) {
-  return { nodo: el("div", { class: "texto" }, el("h2", {}, `Falta tu ${nombre}`), el("p", {}, `Escribe la dirección en el campo «${campo}» de contenido/perfil.js y este icono la abrirá.`)) };
+  return { nodo: el("div", { class: "texto" }, el("h2", {}, t("Falta tu {nombre}", { nombre })), el("p", {}, t("Escribe la dirección en el campo «{campo}» de contenido/perfil.js y este icono la abrirá.", { campo }))) };
 }
 
 function appSobre() {
-  const enlaces = [["Correo", perfil.correo, "mailto:" + perfil.correo], ["GitHub", perfil.github, web(perfil.github)], ["LinkedIn", perfil.linkedin, web(perfil.linkedin)]].filter((e) => e[1]);
+  const enlaces = [[t("Correo"), perfil.correo, "mailto:" + perfil.correo], ["GitHub", perfil.github, web(perfil.github)], ["LinkedIn", perfil.linkedin, web(perfil.linkedin)]].filter((e) => e[1]);
   return {
     nodo: el("div", { class: "texto sobre" },
       el("h2", {}, perfil.nombre),
-      perfil.presentacion.map((t) => el("p", {}, t)),
-      enlaces.length > 0 && el("dl", {}, enlaces.map(([n, t, u]) => [el("dt", {}, n), el("dd", {}, el("a", { href: u, target: "_blank", rel: "noopener" }, t.replace(/^https?:\/\/(www\.)?/, "")))]))),
+      perfil.presentacion.map((x) => el("p", {}, x)),
+      enlaces.length > 0 && el("dl", {}, enlaces.map(([n, texto, u]) => [el("dt", {}, n), el("dd", {}, el("a", { href: u, target: "_blank", rel: "noopener" }, texto.replace(/^https?:\/\/(www\.)?/, "")))]))),
   };
 }
 
 /* ---------- escritorio ---------- */
 
-export function crearOrdenador(raiz, hora = () => new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })) {
+export function crearOrdenador(raiz, hora = () => new Date().toLocaleTimeString(idioma === "en" ? "en-GB" : "es", { hour: "2-digit", minute: "2-digit" })) {
   const abiertas = new Map();
   let capa = 1;
   const mesa = el("div", { class: "mesa" });
@@ -181,7 +181,7 @@ export function crearOrdenador(raiz, hora = () => new Date().toLocaleTimeString(
     if (abiertas.has(id)) return alFrente(id);
     const app = APPS.find((a) => a.id === id);
     const v = app.abrir({ restaurar, arrastrar });
-    const barra = el("header", {}, el("span", {}, app.nombre), el("button", { "aria-label": `Cerrar ${app.nombre}`, onclick: () => cerrar(id) }));
+    const barra = el("header", {}, el("span", {}, app.nombre), el("button", { "aria-label": t("Cerrar {nombre}", app), onclick: () => cerrar(id) }));
     const [x, y, w, h] = app.sitio;
     v.marco = el("section", { class: "ventana", "data-app": id, "aria-label": app.nombre, style: `left:${x}%;top:${y}%;width:${w}%;height:${h}%` }, barra, el("div", { class: "cuerpo" }, v.nodo));
     v.tarea = el("button", { onclick: () => alFrente(id) }, app.nombre);
@@ -218,7 +218,7 @@ export function crearOrdenador(raiz, hora = () => new Date().toLocaleTimeString(
   function mover(c, borrado) {
     if (!c || c.borrado === borrado) return;
     c.borrado = borrado;
-    const aviso = borrado ? `${c.nombre} está en la papelera` : c.app ? `${c.nombre} ha vuelto al escritorio` : `${c.nombre} ha vuelto a Proyectos`;
+    const aviso = t(borrado ? "{nombre} está en la papelera" : c.app ? "{nombre} ha vuelto al escritorio" : "{nombre} ha vuelto a Proyectos", c);
     if (c.app) {
       const i = icono(c.id);
       if (borrado && abiertas.has(c.id)) cerrar(c.id, false);
@@ -267,7 +267,7 @@ export function crearOrdenador(raiz, hora = () => new Date().toLocaleTimeString(
         // Si una ventana tapa la papelera, asoma otra en la esquina mientras se arrastra.
         const p = icono("papelera"), r = p.getBoundingClientRect();
         if (!c.borrado && !abiertas.has("papelera") && !p.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) {
-          destino = el("div", { class: "destino", "aria-hidden": "true" }, dibujo(papelera(COSAS.some((q) => q.borrado))), "Papelera");
+          destino = el("div", { class: "destino", "aria-hidden": "true" }, dibujo(papelera(COSAS.some((q) => q.borrado))), t("Papelera"));
           raiz.append(destino);
         }
         seguir();
@@ -290,7 +290,7 @@ export function crearOrdenador(raiz, hora = () => new Date().toLocaleTimeString(
       const soltar = (m) => {
         if (m && m.pointerId !== e.pointerId) return;
         clearTimeout(espera);
-        for (const [t, f] of [["pointermove", mueve], ["pointerup", soltar], ["pointercancel", soltar]]) removeEventListener(t, f);
+        for (const [tipo, f] of [["pointermove", mueve], ["pointerup", soltar], ["pointercancel", soltar]]) removeEventListener(tipo, f);
         if (!fantasma) return;
         const vale = m?.type === "pointerup" && fantasma.classList.contains("vale");
         bajo?.classList.remove("encima");

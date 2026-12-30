@@ -2,24 +2,24 @@
 import * as THREE from "three";
 import { maquetar, ponerPie, pintarPagina, materialPapel, vestir, zonaEn } from "./papel.js";
 import { texturaHalo } from "./texturas.js";
-import { estudios } from "../contenido/estudios.js";
-import { experiencia } from "../contenido/experiencia.js";
+import { estudios, experiencia } from "./contenido.js";
+import { t } from "./idioma.js";
 
 const ANCHO = 500; // unidades de ancho de una página
 const T = 0.007; // grosor de las tapas, como en estanteria.js
-const parrafos = (t) => [t ?? []].flat().map((x) => ["parrafo", x]);
+const parrafos = (texto) => [texto ?? []].flat().map((x) => ["parrafo", x]);
 
-const CARPETAS = { estudios: ["Estudios", estudios], experiencia: ["Experiencia laboral", experiencia] };
+const CARPETAS = { estudios: [t("Estudios"), estudios], experiencia: [t("Experiencia laboral"), experiencia] };
 export const abrirDocumento = (url) => Object.assign(document.createElement("a"), { href: url, target: "_blank", rel: "noopener" }).click();
 
 function bloquesLibro(d) {
   return [
     ["titulo", d.titulo],
-    ["autor", [d.autor, d.anio, d.paginas && `${d.paginas} páginas`].filter(Boolean).join(", ")],
+    ["autor", [d.autor, d.anio, d.paginas && t("{n} páginas", { n: d.paginas })].filter(Boolean).join(", ")],
     { dibujo: d.dibujo, color: d.color },
     "salto",
     ...parrafos(d.resumen),
-    d.opinion && ["apartado", "Qué me pareció"],
+    d.opinion && ["apartado", t("Qué me pareció")],
     ...parrafos(d.opinion),
   ];
 }
@@ -31,7 +31,7 @@ function bloquesCarpeta(cual) {
     ["ficha", f.titulo],
     ["dato", [f.lugar, f.fechas].filter(Boolean).join(", ")],
     f.detalle && ["dato", f.detalle],
-    f.documento && ["enlace", "Ver el documento", () => abrirDocumento(f.documento)],
+    f.documento && ["enlace", t("Ver el documento"), () => abrirDocumento(f.documento)],
   ]])];
 }
 
@@ -50,12 +50,12 @@ export function abrirTomo(tomo, { suelta, anterior, siguiente, pasar }) {
   const n = paginas.length;
   paginas.forEach((p, i) => {
     if (suelta || i % 2 === 0) {
-      if (i > 0 && (suelta || i > 1)) ponerPie(p, -1, "← Página anterior", () => pasar(-1), ANCHO, alto, margen);
-      else if (i === 0 && anterior) ponerPie(p, -1, "← Libro anterior", anterior, ANCHO, alto, margen);
+      if (i > 0 && (suelta || i > 1)) ponerPie(p, -1, t("← Página anterior"), () => pasar(-1), ANCHO, alto, margen);
+      else if (i === 0 && anterior) ponerPie(p, -1, t("← Libro anterior"), anterior, ANCHO, alto, margen);
     }
     if (suelta || i % 2 === 1) {
-      if (i < n - 1) ponerPie(p, 1, "Pasar página →", () => pasar(1), ANCHO, alto, margen);
-      else if (siguiente) ponerPie(p, 1, "Libro siguiente →", siguiente, ANCHO, alto, margen);
+      if (i < n - 1) ponerPie(p, 1, t("Pasar página →"), () => pasar(1), ANCHO, alto, margen);
+      else if (siguiente) ponerPie(p, 1, t("Libro siguiente →"), siguiente, ANCHO, alto, margen);
     }
   });
 
@@ -148,8 +148,8 @@ export function crearFicha(p, hilos, { ir, verLibro, abajo, encaja }) {
     ["letrero", p.titulo],
     p.subtitulo && ["autor", p.subtitulo],
     ...parrafos(p.texto),
-    verLibro && ["enlace", `Leer «${p.libro}»`, verLibro],
-    hilos.length > 0 && ["apartado", "Sigue el hilo"],
+    verLibro && ["enlace", t("Leer «{libro}»", { libro: p.tituloLibro }), verLibro],
+    hilos.length > 0 && ["apartado", t("Sigue el hilo")],
     ...hilos.map((h) => [["enlace", h.pieza.titulo, () => ir(h.pieza.id)], ["motivo", h.motivo, () => ir(h.pieza.id)]]),
     p.credito && ["credito", p.credito],
   ];

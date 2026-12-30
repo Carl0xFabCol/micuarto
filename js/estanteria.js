@@ -4,6 +4,7 @@ import { mat, malla, caja } from "./habitacion.js";
 import { crearGlobo } from "./globo.js";
 import { unir } from "./unir.js";
 import { crearDiscos } from "./discos.js";
+import { t } from "./idioma.js";
 import { discos as lista } from "../contenido/musica.js";
 import { texturaCubierta, texturaLomo, mezclar, DIBUJOS } from "./texturas.js";
 
@@ -76,7 +77,7 @@ function adornos(viajes) {
   const mundo = crearGlobo(viajes);
   mundo.montura.position.y = 0.2;
   const globo = en(3, 0.5, 0.36, cil(0.075, 0.085, 0.025, "#27325e", 0, 0.013, 0), cil(0.01, 0.014, 0.055, "#27325e", 0, 0.04, 0), mundo.montura);
-  Object.assign(globo.userData, { accion: "globo", nombre: "Globo terráqueo", fijo: true });
+  Object.assign(globo.userData, { accion: "globo", nombre: t("Globo terráqueo"), fijo: true });
 
   // Cámara de fotos y cactus
   const objetivo = cil(0.05, 0.05, 0.07, "#27325e", 0, 0.085, 0.07);
@@ -97,7 +98,7 @@ function adornos(viajes) {
   brazo.position.set(0.155, 0.136, -0.095);
   brazo.add(caja(0.011, 0.011, 0.18, "#8391c4", 0, 0, 0.085, 0.004), caja(0.02, 0.016, 0.03, "#e8573f", 0, -0.003, 0.18, 0.004), cil(0.02, 0.022, 0.03, "#27325e", 0, -0.012, 0));
   const tocadiscos = en(1, 0.42, 0.5, caja(0.42, 0.09, 0.31, "#c9854a", 0, 0.05, 0, 0.015), caja(0.4, 0.02, 0.29, "#f7f5ff", 0, 0.103, 0, 0.006), plato, eje, brazo);
-  Object.assign(tocadiscos.userData, { accion: "tocadiscos", nombre: "Tocadiscos", brazo, fijo: true });
+  Object.assign(tocadiscos.userData, { accion: "tocadiscos", nombre: t("Tocadiscos"), brazo, fijo: true });
   const discos = crearDiscos(lista, { desde: -UTIL / 2 + 0.01, hasta: 0.185, suelo: BALDAS[1], tocadiscos });
   tocadiscos.userData.ancho = UTIL; // con los discos, la balda está llena
 
@@ -113,7 +114,7 @@ function adornos(viajes) {
 export function crearEstanteria(libros, viajes) {
   const grupo = new THREE.Group();
   grupo.position.set(ESTANTERIA.x, 0, ESTANTERIA.z);
-  grupo.userData = { accion: "estanteria", nombre: "Estantería" };
+  grupo.userData = { accion: "estanteria", nombre: t("Estantería") };
   const { fijos, quitables, globo, mundo, tocadiscos, discos } = adornos(viajes);
   grupo.add(mueble(), ...fijos, ...quitables.filter(Boolean));
 
@@ -125,19 +126,19 @@ export function crearEstanteria(libros, viajes) {
     return c;
   };
   const carpetas = {
-    estudios: archivar(0, "estudios", "Carpeta de estudios", { titulo: "Estudios", autor: "Centros y años", color: "#2f9c95", dibujo: "arco" }),
-    experiencia: archivar(1, "experiencia", "Carpeta de experiencia", { titulo: "Experiencia", autor: "Trabajos y prácticas", color: "#e8573f", dibujo: "rayas" }),
+    estudios: archivar(0, "estudios", t("Carpeta de estudios"), { titulo: t("Estudios"), autor: t("Centros y años"), color: "#2f9c95", dibujo: "arco" }),
+    experiencia: archivar(1, "experiencia", t("Carpeta de experiencia"), { titulo: t("Experiencia"), autor: t("Trabajos y prácticas"), color: "#e8573f", dibujo: "rayas" }),
   };
 
   const tomos = [];
 
   function crear(libro) {
-    const n = suma(libro.titulo);
+    const n = suma(libro.clave);
     const paginas = Math.min(Math.max(Number(libro.paginas) || 250, 60), 1300);
     const t = crearTomo(
       { ...libro, color: libro.color || COLORES[n % COLORES.length], dibujo: libro.dibujo || DIBUJOS[n % DIBUJOS.length] },
       { alto: 0.3 + (n % 7) * 0.011, grosor: 0.045 + paginas * 0.000062, fondo: 0.225 });
-    Object.assign(t.userData, { accion: "libro", nombre: libro.titulo, libro, id: slug(libro.titulo) });
+    Object.assign(t.userData, { accion: "libro", nombre: libro.titulo, libro, id: slug(libro.clave) });
     grupo.add(t);
     return t;
   }
@@ -169,7 +170,7 @@ export function crearEstanteria(libros, viajes) {
         const ultimo = conAdornos && k === fila.length - 1 && k > 2;
         const giro = ultimo ? 0.16 : 0; // el último se apoya en los demás
         t.scale.set(escala, 1, 1);
-        d.sitio = { p: new THREE.Vector3(-UTIL / 2 + x + (ultimo ? 0.034 : 0), BALDAS[balda] + d.alto / 2 + (ultimo ? 0.004 : 0), ESTANTERIA.fondo / 2 - d.fondo / 2 - 0.045 - (suma(d.titulo) % 3) * 0.008), giro };
+        d.sitio = { p: new THREE.Vector3(-UTIL / 2 + x + (ultimo ? 0.034 : 0), BALDAS[balda] + d.alto / 2 + (ultimo ? 0.004 : 0), ESTANTERIA.fondo / 2 - d.fondo / 2 - 0.045 - (suma(d.clave) % 3) * 0.008), giro };
         if (t.parent === grupo) {
           t.position.copy(d.sitio.p);
           t.rotation.set(0, 0, giro);

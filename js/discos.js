@@ -1,6 +1,7 @@
 // Los discos de la balda del tocadiscos: sus fundas y el camino que hace cada vinilo hasta el plato.
 import * as THREE from "three";
 import { mat, malla, caja } from "./habitacion.js";
+import { t } from "./idioma.js";
 import { textura, TIPO, dibujar, partir, tintaSobre } from "./texturas.js";
 
 const LADO = 0.27, CANTO = 0.008, GIRO = 0.75; // en la balda, las fundas miran un poco hacia el tocadiscos
@@ -52,7 +53,7 @@ export function crearDiscos(lista, { desde, hasta, suelo, tocadiscos }) {
     const funda = new THREE.Group(), canto = mat("#f3ecdc");
     const portada = new THREE.MeshStandardMaterial({ map: texturaFunda(datos), roughness: 0.6 });
     funda.add(malla(new THREE.BoxGeometry(LADO, LADO, CANTO), [canto, canto, canto, canto, portada, mat(datos.color)]));
-    const nombre = `${datos.titulo}, de ${datos.artista}`;
+    const nombre = t("{titulo}, de {artista}", datos);
     Object.assign(funda.userData, { accion: "disco", nombre, cual: i });
     const d = { datos, funda, nombre, vinilo: null, u: 0, asoma: 0, vuelta: 0, x: x0 + sobra + i * paso };
     colocar(d);

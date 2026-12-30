@@ -5,6 +5,7 @@ import { texturaSuelo, texturaAlfombra, texturaCuadro, texturaHalo, azar } from 
 import { crearExterior } from "./exterior.js";
 import { crearPizarra } from "./pizarra.js";
 import { unir } from "./unir.js";
+import { t as tr } from "./idioma.js";
 
 export const ANCHO = 6, FONDO = 5, ALTO = 2.8, GROSOR = 0.12;
 export const PANTALLA = { x: 0.12, y: 1.36, z: -2.13, ancho: 1.12, alto: 0.7 };
@@ -135,7 +136,7 @@ function crearPuerta(x) {
 }
 
 function crearVentana({ x, y, w, h }) {
-  const g = accion(grupo(x, y + ZOCALO, 0), "ventana", "Ventana");
+  const g = accion(grupo(x, y + ZOCALO, 0), "ventana", tr("Ventana"));
   const exterior = crearExterior(w, h);
   exterior.grupo.position.z = -GROSOR + 0.008;
   g.add(exterior.grupo);
@@ -189,7 +190,7 @@ function mesilla() {
   for (const y of [0.38, 0.2]) g.add(bola(0.02, C.tinta, 0, y, 0.245));
   for (const x of [-0.19, 0.19]) for (const z of [-0.16, 0.16]) g.add(cilindro(0.02, 0.015, 0.1, C.tinta, x, 0.05, z, 12));
   const pantalla = new THREE.MeshStandardMaterial({ color: "#ffdf9a", emissive: "#ffb347", emissiveIntensity: 0, side: THREE.DoubleSide, roughness: 0.9 });
-  const lampara = accion(grupo(0, 0.5, 0, cilindro(0.08, 0.1, 0.03, C.tinta, 0, 0.015, 0), cilindro(0.045, 0.06, 0.2, C.coral, 0, 0.12, 0), malla(new THREE.CylinderGeometry(0.1, 0.18, 0.22, 32, 1, true), pantalla, 0, 0.33, 0)), "lampara", "Lámpara");
+  const lampara = accion(grupo(0, 0.5, 0, cilindro(0.08, 0.1, 0.03, C.tinta, 0, 0.015, 0), cilindro(0.045, 0.06, 0.2, C.coral, 0, 0.12, 0), malla(new THREE.CylinderGeometry(0.1, 0.18, 0.22, 32, 1, true), pantalla, 0, 0.33, 0)), "lampara", tr("Lámpara"));
   lampara.userData.cual = 0;
   g.add(lampara);
   return { g, pantalla, lampara };
@@ -220,7 +221,7 @@ function escritorio() {
   };
   const campana = malla(new THREE.ConeGeometry(0.1, 0.14, 32, 1, true), mat(C.amarillo, { side: THREE.DoubleSide }), 0.13, 0.55, 0);
   campana.rotation.z = 0.25;
-  const flexo = accion(grupo(-0.92, 0.778, -0.16, cilindro(0.085, 0.095, 0.025, C.tinta, 0, 0.012, 0), brazo(0.36, -0.045, 0.2, 0.25), brazo(0.31, 0.02, 0.48, -0.95), bola(0.018, C.coral, -0.09, 0.375, 0), campana, bola(0.035, foco, 0.12, 0.505, 0)), "lampara", "Flexo");
+  const flexo = accion(grupo(-0.92, 0.778, -0.16, cilindro(0.085, 0.095, 0.025, C.tinta, 0, 0.012, 0), brazo(0.36, -0.045, 0.2, 0.25), brazo(0.31, 0.02, 0.48, -0.95), bola(0.018, C.coral, -0.09, 0.375, 0), campana, bola(0.035, foco, 0.12, 0.505, 0)), "lampara", tr("Flexo"));
   flexo.userData.cual = 1;
   g.add(flexo);
   // Suculenta y altavoz
@@ -231,7 +232,7 @@ function escritorio() {
 
 function ordenador() {
   const { x, y, z, ancho, alto } = PANTALLA;
-  const g = accion(grupo(x, 0, z), "ordenador", "Ordenador");
+  const g = accion(grupo(x, 0, z), "ordenador", tr("Ordenador"));
   // La pantalla es un hueco: borra lo pintado y deja ver el escritorio HTML, que está detrás del lienzo.
   const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshBasicMaterial({ color: 0, opacity: 0, transparent: true, blending: THREE.NoBlending, toneMapped: false }));
   const cabezal = suelto(grupo(0, y, 0, caja(ancho + 0.07, alto + 0.07, 0.045, C.tinta, 0, 0, -0.026, 0.02), caja(0.4, 0.4, 0.07, C.tinta, 0, 0, -0.07, 0.03), pantalla));
@@ -257,7 +258,7 @@ function silla() {
 }
 
 function armario() {
-  const g = accion(grupo(2.32, 0, -2.15), "armario", "Armario");
+  const g = accion(grupo(2.32, 0, -2.15), "armario", tr("Armario"));
   const w = 1.14, h = 2.25, d = 0.62, t = 0.04, c = C.maderaClara;
   g.add(caja(w, h, 0.03, C.madera, 0, h / 2 + 0.06, -d / 2 + 0.015), caja(t, h, d, c, -w / 2 + t / 2, h / 2 + 0.06, 0), caja(t, h, d, c, w / 2 - t / 2, h / 2 + 0.06, 0), caja(w, t, d, c, 0, h + 0.04, 0), caja(w, 0.08, d, c, 0, 0.1, 0), caja(w - 0.08, 0.03, d - 0.05, c, 0, 0.62, 0));
   const barra = cilindro(0.014, 0.014, w - 0.08, C.tinta, 0, 2.02, 0, 10);

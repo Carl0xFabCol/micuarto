@@ -3,9 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi cuarto</title>
+<title data-en="Carlos Fabregat Collado, full-stack Web3 developer">Carlos Fabregat Collado, desarrollador Web3 full-stack</title>
 <meta name="claude:search" content="Portfolio personal en forma de habitación 3D. Se gira y se entra en ella: el ordenador abre un escritorio con proyectos y un juego de la serpiente, y la estantería guarda libros que se abren y se leen pasando páginas, una carpeta de estudios, otra de experiencia laboral, un tocadiscos y un globo terráqueo con los países visitados. Una pizarra de corcho reúne una investigación sobre metafísica con fotos, documentos e hilos. Colores vivos y una barra de tiempo que mueve el sol y la luna por la ventana. Diorama isométrico interactivo hecho con Three.js.">
 <meta name="description" content="Un portfolio que se recorre como una habitación.">
+<!-- Lo que enseñan LinkedIn, WhatsApp y demás al compartir el enlace. No ejecutan código, así que va en un solo idioma. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://carl0xfabcol.github.io/micuarto/">
+<meta property="og:title" content="Carlos Fabregat Collado, full-stack Web3 developer">
+<meta property="og:description" content="My portfolio is a 3D room: open the computer, read the books and play the records. In English and Spanish.">
+<meta property="og:image" content="https://carl0xfabcol.github.io/micuarto/contenido/capturas/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A colorful 3D room with a bed, a desk with a computer and a bookshelf">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="es" href="https://carl0xfabcol.github.io/micuarto/?lang=es">
+<link rel="alternate" hreflang="en" href="https://carl0xfabcol.github.io/micuarto/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://carl0xfabcol.github.io/micuarto/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 30 9v14l-14 7L2 23V9z' fill='%234a5fb8'/%3E%3Cpath d='m2 23 14-7 14 7-14 7z' fill='%23dfa463'/%3E%3C/svg%3E">
 <link rel="preload" href="fuentes/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="contenido/cuadros/everest.webp" as="image" type="image/webp" crossorigin>
@@ -17,12 +30,14 @@
 <link rel="modulepreload" href="vendor/three/OrbitControls.js">
 <link rel="modulepreload" href="vendor/three/RoomEnvironment.js">
 <link rel="modulepreload" href="vendor/three/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="js/contenido.js">
 <link rel="modulepreload" href="js/discos.js">
 <link rel="modulepreload" href="js/estanteria.js">
 <link rel="modulepreload" href="js/exterior.js">
 <link rel="modulepreload" href="js/globo.js">
 <link rel="modulepreload" href="js/habitacion.js">
 <link rel="modulepreload" href="js/hoja.js">
+<link rel="modulepreload" href="js/idioma.js">
 <link rel="modulepreload" href="js/lector.js">
 <link rel="modulepreload" href="js/main.js">
 <link rel="modulepreload" href="js/mundo.js" data-peso="7">
@@ -46,10 +61,10 @@
 <link rel="modulepreload" href="contenido/viajes.js">
 </head>
 <body data-vista="fuera">
-<h1 id="rotulo">Mi cuarto</h1>
-<main id="pantalla" inert aria-label="Ordenador"></main>
+<h1 id="rotulo" data-en="My room">Mi cuarto</h1>
+<main id="pantalla" inert aria-label="Ordenador" data-en-aria-label="Computer"></main>
 <div id="escena" aria-hidden="true"></div>
-<div id="carga" role="progressbar" aria-label="Cargando la habitación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+<div id="carga" role="progressbar" aria-label="Cargando la habitación" data-en-aria-label="Loading the room" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
   <div class="dibujo" aria-hidden="true">
     <svg viewBox="0 0 140 125"><g id="cuartito"><path fill="#dfa463" d="M64.0 44.0L136.7 86.0L76.1 121.0L3.4 79.0z"/><path fill="#8ea2e6" d="M64.0 30.0L136.7 72.0L136.7 46.8L64.0 4.8z"/><path fill="#4a5fb8" d="M64.0 44.0L136.7 86.0L136.7 72.0L64.0 30.0z"/><path fill="#7c91da" d="M64.0 30.0L3.4 65.0L3.4 39.8L64.0 4.8z"/><path fill="#40539f" d="M64.0 44.0L3.4 79.0L3.4 65.0L64.0 30.0z"/><path fill="#f7f5ff" d="M38.5 43.3L16.7 55.9L16.7 39.1L38.5 26.5z"/><path fill="#8ecbee" d="M36.7 42.2L18.5 52.8L18.5 40.2L36.7 29.7z"/><path fill="#f7f5ff" d="M93.1 34.9L117.3 48.9L117.3 39.1L93.1 25.1z"/><path fill="#27325e" d="M94.3 34.3L116.1 46.9L116.1 39.7L94.3 27.1z"/><path fill="#c9854a" d="M81.0 66.4L107.6 81.8L107.6 71.3L81.0 55.9z"/><path fill="#b27440" d="M117.3 76.2L107.6 81.8L107.6 71.3L117.3 65.7z"/><path fill="#e6b57c" d="M90.7 50.3L117.3 65.7L107.6 71.3L81.0 55.9z"/><path fill="#f6cf55" d="M95.3 55.3L106.2 61.6L106.2 53.2L95.3 46.9z"/><path fill="#1f2747" d="M107.0 61.1L106.2 61.6L106.2 53.2L107.0 52.8z"/><path fill="#27325e" d="M96.1 46.5L107.0 52.8L106.2 53.2L95.3 46.9z"/><path fill="#c9854a" d="M8.2 77.6L25.2 87.4L25.2 80.4L8.2 70.6z"/><path fill="#b27440" d="M51.9 72.0L25.2 87.4L25.2 80.4L51.9 65.0z"/><path fill="#e8573f" d="M34.9 55.2L51.9 65.0L25.2 80.4L8.2 70.6z"/><path fill="#e4e9ff" d="M28.8 60.1L43.4 68.5L43.4 66.8L28.8 58.4z"/><path fill="#c9d2f7" d="M50.1 64.7L43.4 68.5L43.4 66.8L50.1 63.0z"/><path fill="#f7f5ff" d="M35.5 54.6L50.1 63.0L43.4 66.8L28.8 58.4z"/></g></svg>
     <div><svg viewBox="0 0 140 125"><use href="#cuartito"/></svg></div>
@@ -58,29 +73,51 @@
 </div>
 <p id="aviso" role="status"></p>
 
-<button id="entrar" class="boton" hidden>Entrar en la habitación</button>
-<p id="pista" hidden><span class="raton">Arrastra para girarla, haz clic para entrar</span><span class="dedo">Desliza para girarla, toca para entrar</span></p>
+<button id="entrar" class="boton" data-en="Enter the room" hidden>Entrar en la habitación</button>
+<p id="pista" hidden><span class="raton" data-en="Drag to turn it, click to go in">Arrastra para girarla, haz clic para entrar</span><span class="dedo" data-en="Swipe to turn it, tap to go in">Desliza para girarla, toca para entrar</span></p>
 
-<button id="resaltar" class="redondo" aria-pressed="false" aria-label="Resaltar los objetos que se pueden tocar" title="Resaltar objetos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+<a id="idioma" class="redondo" href="?lang=en" lang="en" hreflang="en" title="View in English" aria-label="View in English">EN</a>
+<button id="resaltar" class="redondo" aria-pressed="false" aria-label="Resaltar los objetos que se pueden tocar" title="Resaltar objetos" data-en-aria-label="Highlight the objects you can touch" data-en-title="Highlight objects" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
 <div id="barra" hidden>
-  <div id="tiempo" role="group" aria-label="Hora de la habitación">
+  <div id="tiempo" role="group" aria-label="Hora de la habitación" data-en-aria-label="Time in the room">
     <p><output id="ahora" for="hora">12:00</output> Madrid</p>
-    <input id="hora" type="range" min="0" max="1439" step="1" value="720" aria-label="Hora del día">
-    <button id="restablecer" disabled>Hora actual</button>
+    <input id="hora" type="range" min="0" max="1439" step="1" value="720" aria-label="Hora del día" data-en-aria-label="Time of day">
+    <button id="restablecer" data-en="Current time" disabled>Hora actual</button>
   </div>
 </div>
 <div id="senales" hidden></div>
 <div id="paises" aria-hidden="true"></div>
 <p id="viajes" class="solo-voz" hidden></p>
-<nav id="piezas" class="solo-voz" aria-label="Piezas de la pizarra" hidden></nav>
-<nav id="discos" class="solo-voz" aria-label="Discos" hidden></nav>
+<nav id="piezas" class="solo-voz" aria-label="Piezas de la pizarra" data-en-aria-label="Corkboard pieces" hidden></nav>
+<nav id="discos" class="solo-voz" aria-label="Discos" data-en-aria-label="Records" hidden></nav>
 <button id="volver" class="redondo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg></button>
 <div id="etiqueta" aria-hidden="true"></div>
 
 <!-- Los textos se leen en el papel 3D; esta copia es para el teclado y los lectores de pantalla. -->
 <aside id="hoja" hidden aria-live="polite"></aside>
-<aside id="musica" aria-label="Tocadiscos" hidden></aside>
+<aside id="musica" aria-label="Tocadiscos" data-en-aria-label="Turntable" hidden></aside>
 
+<script>
+// El idioma: el de la dirección (?lang=en), el último que se eligió con el botón o el del navegador; si no es español, inglés.
+// Va aquí, y no en un módulo, para que la página no se vea antes en el otro idioma.
+{
+  const leer = () => { try { return localStorage.getItem("cuarto-idioma"); } catch { return null; } };
+  const vale = (l) => (l === "es" || l === "en") && l;
+  const idioma = vale(new URLSearchParams(location.search).get("lang")) || vale(leer()) || (/^(es|ca|gl|eu)\b/i.test(navigator.language) ? "es" : "en");
+  const boton = document.getElementById("idioma");
+  if (idioma === "en") {
+    document.documentElement.lang = "en";
+    for (const e of document.querySelectorAll("[data-en]")) e.textContent = e.dataset.en;
+    for (const a of ["aria-label", "title"]) for (const e of document.querySelectorAll(`[data-en-${a}]`)) e.setAttribute(a, e.getAttribute("data-en-" + a));
+    boton.textContent = "ES";
+    boton.lang = boton.hreflang = "es";
+    boton.title = "Ver en español";
+    boton.setAttribute("aria-label", boton.title);
+    boton.href = "?lang=es";
+  }
+  boton.addEventListener("click", () => { try { localStorage.setItem("cuarto-idioma", boton.lang); } catch { /* sin almacenamiento */ } });
+}
+</script>
 <script type="module" src="js/carga.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>

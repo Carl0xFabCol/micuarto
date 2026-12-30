@@ -2,7 +2,7 @@
 
 [Español](README.es.md)
 
-A portfolio in the shape of a 3D room, made with Three.js. The site is in Spanish.
+A portfolio in the shape of a 3D room, made with Three.js. It is in English and Spanish.
 
 **[Visit the room](https://carl0xfabcol.github.io/micuarto/)**
 
@@ -29,12 +29,21 @@ Then open http://localhost:8000
 | `contenido/pizarra.js` | Papers and threads on the corkboard |
 | `contenido/pizarra/` | Photos on the corkboard; `mini/` has their thumbnails, for seeing them from afar |
 | `contenido/capturas/` | Images of the projects |
+| `contenido/en/` | The English version of all of the above |
 
 Each file explains its fields at the top. The shelf rearranges itself: the thickness of each book comes from its page count.
 
 When you choose a record, the vinyl leaves its sleeve and goes to the turntable while the song loads in silence; it plays when the needle drops. The sound is that of the official YouTube video, which is not shown; with it, the waveform is a fixed drawing. If you have a song as an MP3, save it in `contenido/musica/` and write its path in the `archivo` field of its record, in `contenido/musica.js`: the waveform will be drawn from its real volume.
 
 The painting above the desk is `contenido/cuadros/everest.webp`; to use another photo, give it the same wide shape (2.8 : 1).
+
+## Languages
+
+The site opens in the language of the link (`?lang=en` or `?lang=es`), the last one chosen with the button on the cover, or the one of the browser. If that is not Spanish or another language of Spain, it opens in English.
+
+The files in `contenido/` are in Spanish, and each one has its translation in `contenido/en/`, matched by the Spanish title, name or id. Whatever is not translated appears in Spanish, so if you change a title in `contenido/`, change it in `contenido/en/` too. The texts of the site itself are in `contenido/en/interfaz.js` and, for those in `index.html`, in its `data-en` attributes.
+
+`contenido/capturas/compartir.jpg` (1200 × 630) is the image shown when the link is shared.
 
 ## Publishing it
 
@@ -43,6 +52,7 @@ It is a static site with nothing to build: GitHub Pages serves the `main` branch
 ## Code
 
 - `js/carga.js`: loading screen; it counts the files in the `modulepreload` list of `index.html`, so if you add one, put it there
+- `js/idioma.js`, `js/contenido.js`: language of the page, and the content already in that language
 - `js/habitacion.js`: floor, walls and furniture
 - `js/estanteria.js`: books, folders and ornaments
 - `js/globo.js`, `js/mundo.js`: globe and map data

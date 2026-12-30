@@ -2,7 +2,8 @@
 import * as THREE from "three";
 import { malla, caja, mat } from "./habitacion.js";
 import { lienzo, textura, azar } from "./texturas.js";
-import { piezas, hilos } from "../contenido/pizarra.js";
+import { piezas, hilos } from "./contenido.js";
+import { t as tr } from "./idioma.js";
 
 export const CORCHO = { ancho: 3.1, alto: 1.6 };
 const MANO = "Rotulador, 'Comic Sans MS', cursive", MAQUINA = "Maquina, 'Courier New', monospace";
@@ -77,10 +78,10 @@ const DIBUJOS = {
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, 7);
     ctx.stroke();
-    escribir(ctx, "borde", 22.3, 8.2, 2.3, { color: ROJO });
-    escribir(ctx, "sin gravedad", 22.3, 10, 1.8, { color: ROJO, max: 8.4 });
-    escribir(ctx, "dentro", 22.3, 14, 2.3);
-    escribir(ctx, "con gravedad", 22.3, 15.8, 1.8, { max: 8.4 });
+    escribir(ctx, tr("borde"), 22.3, 8.2, 2.3, { color: ROJO });
+    escribir(ctx, tr("sin gravedad"), 22.3, 10, 1.8, { color: ROJO, max: 8.4 });
+    escribir(ctx, tr("dentro"), 22.3, 14, 2.3);
+    escribir(ctx, tr("con gravedad"), 22.3, 15.8, 1.8, { max: 8.4 });
   },
   caminos(ctx) {
     const A = [4, 15.6], B = [24, 6.8], r = azar(5);
@@ -113,9 +114,9 @@ const DIBUJOS = {
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    escribir(ctx, "yo", 3.4, 6.6, 2.4);
-    escribir(ctx, "mi doble", 5, 18.4, 2.2, { color: ROJO });
-    escribir(ctx, "aperturas", 18, 6.3, 2);
+    escribir(ctx, tr("yo"), 3.4, 6.6, 2.4);
+    escribir(ctx, tr("mi doble"), 5, 18.4, 2.2, { color: ROJO });
+    escribir(ctx, tr("aperturas"), 18, 6.3, 2);
   },
   regresion(ctx) {
     const cx = 14.6, cy = 11.6, en = (t) => { const a = -0.5 + t * 14.4, r = 0.35 + 7.3 * (1 - t) ** 1.05; return [cx + Math.cos(a) * r * 1.32, cy + Math.sin(a) * r * 0.86]; };
@@ -130,9 +131,9 @@ const DIBUJOS = {
       ctx.strokeStyle = "#fbfaf2";
       ctx.font = `2.1px ${MANO}`;
       ctx.textAlign = "center";
-      ctx.strokeText(n, x + dx, y + dy);
+      ctx.strokeText(tr(n), x + dx, y + dy);
       ctx.restore();
-      escribir(ctx, n, x + dx, y + dy, 2.1);
+      escribir(ctx, tr(n), x + dx, y + dy, 2.1);
     }
     escribir(ctx, "?", cx + 0.1, cy + 1, 3, { color: ROJO });
   },
@@ -152,7 +153,7 @@ const DIBUJOS = {
       ctx.beginPath();
       ctx.arc(x, y, 2.05, 0, 7);
       ctx.stroke();
-      escribir(ctx, n, x, y + 0.55, 1.75, { max: 3.6 });
+      escribir(ctx, tr(n), x, y + 0.55, 1.75, { max: 3.6 });
     }
   },
 };
@@ -282,7 +283,7 @@ function corcho(papeles, tramos) {
 
 export function crearPizarra() {
   const grupo = new THREE.Group();
-  Object.assign(grupo.userData, { accion: "pizarra", nombre: "Pizarra" });
+  Object.assign(grupo.userData, { accion: "pizarra", nombre: tr("Pizarra") });
   const papeles = piezas.map((p) => {
     const [w0, h0] = MEDIDAS[p.tipo], w = p.ancho ?? w0, h = p.alto ?? (h0 * w) / w0;
     return { ...p, w: w * TALLA, h: (p.id === "firmamento" ? w * 0.9 : h) * TALLA, a: (p.giro ?? 0) * (Math.PI / 180) };

@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Portfolio en forma de habitación 3D.
+Portfolio en forma de habitación 3D, en español y en inglés.
 
 Se puede visitar en https://carl0xfabcol.github.io/micuarto/
 
@@ -29,12 +29,21 @@ Después abre http://localhost:8000
 | `contenido/pizarra.js` | Papeles e hilos de la pizarra de corcho |
 | `contenido/pizarra/` | Fotos de la pizarra; en `mini/`, sus miniaturas para verlas de lejos |
 | `contenido/capturas/` | Imágenes de los proyectos |
+| `contenido/en/` | La versión en inglés de todo lo anterior |
 
 Cada archivo explica sus campos al principio. La estantería se recoloca sola: el grosor de cada libro sale de sus páginas.
 
 Al elegir un disco, el vinilo sale de su funda y va al tocadiscos mientras la canción carga en silencio; suena cuando baja la aguja. El sonido es el del vídeo oficial de YouTube, sin enseñarlo; con él, la onda es un dibujo fijo. Si tienes una canción en MP3, guárdala en `contenido/musica/` y escribe la ruta en el campo `archivo` de su disco, en `contenido/musica.js`: la onda se dibujará con su volumen real.
 
 El cuadro de encima de la mesa es `contenido/cuadros/everest.webp`; para poner otra foto, que sea igual de alargada (2,8 : 1).
+
+## Idiomas
+
+La web se abre en el idioma del enlace (`?lang=en` o `?lang=es`), en el último que se eligió con el botón de la portada o en el del navegador. Si no es español u otra lengua de España, sale en inglés.
+
+Los archivos de `contenido/` están en español y cada uno tiene su traducción en `contenido/en/`, que se busca por el título, el nombre o el id en español. Lo que no esté traducido sale en español, así que si cambias un título en `contenido/`, cámbialo también en `contenido/en/`. Los textos de la propia web están en `contenido/en/interfaz.js` y, los de `index.html`, en sus atributos `data-en`.
+
+`contenido/capturas/compartir.jpg` (1200 × 630) es la imagen que sale al compartir el enlace.
 
 ## Publicarlo
 
@@ -43,6 +52,7 @@ Es una web estática y no hay que compilar nada: GitHub Pages sirve la rama `mai
 ## Código
 
 - `js/carga.js`: pantalla de carga; cuenta los archivos de la lista `modulepreload` de `index.html`, así que si añades uno, ponlo ahí
+- `js/idioma.js`, `js/contenido.js`: idioma de la página y el contenido ya en ese idioma
 - `js/habitacion.js`: suelo, paredes y muebles
 - `js/estanteria.js`: libros, carpetas y adornos
 - `js/globo.js`, `js/mundo.js`: globo terráqueo y datos del mapa

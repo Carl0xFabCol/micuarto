@@ -2,6 +2,7 @@
 export const perfil = {
   titulo: "Mi cuarto",            // el rótulo grande de la portada
   nombre: "Carlos Fabregat Collado",
+  puesto: "desarrollador Web3 full-stack", // con el nombre, el título de la pestaña
   presentacion: [
     "Uso protocolos DeFi desde 2021. Ahora construyo aplicaciones sobre Ethereum, desde los contratos que cierran las operaciones hasta la interfaz con la que la gente las firma.",
     "Vivo en España y busco trabajo en Web3.",

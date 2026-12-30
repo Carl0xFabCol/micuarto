@@ -93,11 +93,11 @@ const dentroDe = (anillos, lon, lat) => {
 
 export function crearGlobo(viajes) {
   const paises = [];
-  for (const v of viajes) {
+  for (const { clave: v, nombre } of viajes) {
     const pais = PAISES.find(([n]) => limpio(n) === limpio(v));
     if (pais) {
       const anillos = anillosDe(pais), alturas = anillos.flat().map((q) => q[1]);
-      paises.push({ nombre: v, pais, lon: pais[1], lat: pais[2], sitio: direccion(pais[1], pais[2]).multiplyScalar(RADIO), anillos, mini: Math.max(...alturas) - Math.min(...alturas) < 1 });
+      paises.push({ nombre, pais, lon: pais[1], lat: pais[2], sitio: direccion(pais[1], pais[2]).multiplyScalar(RADIO), anillos, mini: Math.max(...alturas) - Math.min(...alturas) < 1 });
     }
     else console.warn(`viajes.js: no encuentro «${v}» en el mapa. Prueba con el nombre habitual del país en español.`);
   }

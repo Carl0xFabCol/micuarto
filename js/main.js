@@ -1105,6 +1105,17 @@ if (seLee(vistaDe(leerRuta()))) await pedirLetras();
   $("escena").style.visibility = "";
 }
 
+// La gráfica reparte su precisión entre lo más cercano y lo más lejano que se dibuja. Desde fuera del cuarto no hay nada
+// pegado a la cámara: empezar más lejos evita que dos cosas casi juntas (una foto y su marco) se mezclen a trozos.
+const CUARTO = new THREE.Box3(V(-3.2, -0.3, -2.7), V(3.2, 2.9, 2.7));
+function ajustarCerca() {
+  const enMano = fuera || [...activas.keys()].some((c) => c.startsWith("tomo-"));
+  const cerca = enMano ? 0.05 : Math.max(0.05, CUARTO.distanceToPoint(camara.position) * 0.6);
+  if (cerca === camara.near) return;
+  camara.near = cerca;
+  camara.updateProjectionMatrix();
+}
+
 let paredesListas = quieto;
 let ultimo = performance.now();
 let plantado = 0; // segundos que lleva el disco sin girar en pantalla
@@ -1146,7 +1157,7 @@ renderer.setAnimationLoop((ahora) => {
       mueve = pinta = true;
     }
     p.g.scale.y = 0.036 + 0.964 * suave(p.h);
-    p.g.children.forEach((c, i) => i > 0 && (c.visible = p.h > 0.04));
+    p.g.children.forEach((c, i) => i > 0 && (c.visible = p.h > 0.04 !== !!c.userData.plegada));
   }
   nitidez(ahora, mueve || pinta);
   if (mueve || pinta) {
@@ -1154,6 +1165,7 @@ renderer.setAnimationLoop((ahora) => {
     sombraSucia = false;
     if (foco > 0) lectura.intensity = foco * (0.98 + 0.9 * k) * Math.max(2.46 - camara.position.z, 0.3) ** 1.5;
     if (cuarto.ventana.visible) cuarto.exterior.colocar(camara);
+    ajustarCerca();
     renderer.render(escena, camara);
     pegarPantalla();
     rotular();

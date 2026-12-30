@@ -68,13 +68,21 @@ function pared(largo, hueco) {
   g.add(malla(new THREE.ExtrudeGeometry(f, { depth: GROSOR, bevelEnabled: false }), C.pared, 0, ZOCALO, -GROSOR));
   g.add(malla(new THREE.BoxGeometry(largo, 0.03, GROSOR + 0.012), C.canto, 0, ALTO + 0.015, -GROSOR / 2));
   g.add(malla(new THREE.BoxGeometry(largo, 0.1, 0.03), C.blanco, 0, 0.05, 0.01));
-  return new THREE.Group().add(g);
+  const todo = new THREE.Group().add(g);
+  if (hueco) {
+    // Con la pared plegada, el hueco de la ventana sería una raya: lo cierra un tapón que solo se ve entonces.
+    const tapon = suelto(malla(new THREE.BoxGeometry(hueco.w, hueco.h, GROSOR), C.pared, hueco.x, ZOCALO + hueco.y, -GROSOR / 2));
+    tapon.userData.plegada = true;
+    tapon.visible = false;
+    todo.add(tapon);
+  }
+  return todo;
 }
 
 function cuadro(w, h, mapa, x, y, marco = C.blanco) {
   const g = grupo(x, y, 0.02, caja(w + 0.07, h + 0.07, 0.035, marco));
-  // Mate del todo: sin reflejos que cambien al girar la habitación
-  const p = malla(new THREE.PlaneGeometry(w, h), new THREE.MeshPhysicalMaterial({ map: mapa, roughness: 1, specularIntensity: 0 }), 0, 0, 0.019);
+  // Mate del todo, sin reflejos que cambien al girar, y con prioridad sobre el marco, que de lejos queda casi a la misma distancia
+  const p = malla(new THREE.PlaneGeometry(w, h), new THREE.MeshPhysicalMaterial({ map: mapa, roughness: 1, specularIntensity: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), 0, 0, 0.021);
   p.castShadow = false;
   g.add(p);
   return g;

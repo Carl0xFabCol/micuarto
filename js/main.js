@@ -14,7 +14,7 @@ import { crearMusica } from "./musica.js";
 import { crearNitidez } from "./nitidez.js";
 import { horaMadrid, escribirHora, solDeHoy, cieloA } from "./tiempo.js";
 import { resaltar, ventana as tamVentana, pulso } from "./resaltar.js";
-import { texturaHalo, cargarFoto } from "./texturas.js";
+import { texturaHalo, cargarFoto, repintarTexturas } from "./texturas.js";
 import { libros } from "../contenido/libros.js";
 import { viajes } from "../contenido/viajes.js";
 import { perfil } from "../contenido/perfil.js";
@@ -88,8 +88,12 @@ $("escena").append(renderer.domElement);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
 escena.add(camara);
-const pmrem = new THREE.PMREMGenerator(renderer);
-escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+function ponerAmbiente() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+}
+ponerAmbiente();
 
 const controles = new OrbitControls(camara, renderer.domElement);
 Object.assign(controles, { enableDamping: true, dampingFactor: 0.07, enablePan: false, minPolarAngle: 0.25, maxPolarAngle: 1.5, rotateSpeed: 0.7 });
@@ -1055,6 +1059,23 @@ addEventListener("resize", () => {
     fuera.position.copy(p);
     fuera.quaternion.copy(q);
   }
+});
+
+/* ---------- volver a la página tras dejarla en segundo plano ---------- */
+
+// El móvil puede quitarle la gráfica a una página que no se ve. Al devolverla, Three.js recupera las piezas y las fotos;
+// lo que se había calculado en la propia gráfica (la luz ambiente, las sombras) y lo pintado en lienzos hay que rehacerlo.
+renderer.domElement.addEventListener("webglcontextrestored", () => {
+  ponerAmbiente();
+  repintarTexturas();
+  for (const { shadow } of [principal, sol]) shadow.map = null; // los de antes ya no existen
+  sombraSucia = sucio = true;
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  sombraSucia = sucio = true;
+  // Algunos navegadores no la devuelven nunca: entonces se carga la página de nuevo, en la misma vista.
+  setTimeout(() => !document.hidden && renderer.getContext().isContextLost() && location.reload(), 4000);
 });
 
 /* ---------- ensayo: lo que la gráfica tiene que preparar se hace con la pantalla de carga puesta ---------- */

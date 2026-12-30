@@ -7,15 +7,29 @@ export function lienzo(w, h, pintar) {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
-  pintar(c.getContext("2d"), w, h);
+  const ctx = c.getContext("2d");
+  pintar(ctx, w, h);
+  c.addEventListener("contextrestored", () => pintar(ctx, w, h));
   return c;
 }
+
+const vivas = new Map(); // textura -> cómo se pinta
 
 export function textura(w, h, pintar) {
   const t = new THREE.CanvasTexture(lienzo(w, h, pintar));
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  vivas.set(t, () => lienzo(w, h, pintar));
+  t.addEventListener("dispose", () => vivas.delete(t));
   return t;
+}
+
+// Al salir de la aplicación, el móvil puede vaciar la memoria de la gráfica, y con ella los lienzos: se pintan otra vez en unos nuevos.
+export function repintarTexturas() {
+  for (const [t, pintar] of vivas) {
+    t.image = pintar();
+    t.needsUpdate = true;
+  }
 }
 
 // Azar repetible: la habitación sale igual en cada visita.

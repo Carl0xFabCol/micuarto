@@ -71,7 +71,9 @@ body:not([data-vista="fuera"]) #rotulo { transform: translateY(-260%); }
 .redondo svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .redondo:hover, .redondo[aria-pressed="true"] { background: #f6cf55; }
 #volver { left: 22px; }
-#resaltar { right: 22px; }
+#resaltar, #idioma { right: 22px; }
+#idioma { font-weight: 700; text-decoration: none; }
+body:not([data-vista="fuera"]) #idioma { display: none; }
 /* Los mandos y los avisos entran y salen con un fundido corto desde su borde de la ventana. */
 #volver, #resaltar, #musica { --sale: -14px; }
 #barra, #pista { --sale: 14px; }
@@ -245,7 +247,7 @@ body.usando #escena, body.usando #escena canvas { pointer-events: none; }
   #tiempo { flex-wrap: wrap; justify-content: space-between; gap: 0 10px; height: auto; }
   #senales button { padding: 1px 8px; font-size: 14.5px; }
   #hora { order: 3; flex: 1 0 100%; }
-  #volver { left: 12px; top: 12px; } #resaltar { right: 12px; top: 12px; }
+  #volver { left: 12px; top: 12px; } #resaltar, #idioma { right: 12px; top: 12px; }
   #hoja { inset: 42% 0 0; width: auto; padding: 26px 22px 40px; font-size: 17.5px; }
   #musica { inset: 14px 70px auto; }
   #musica .redondo { width: 44px; height: 44px; }

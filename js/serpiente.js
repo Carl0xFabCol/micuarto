@@ -1,5 +1,6 @@
 // El juego del ordenador.
 import { el } from "./ordenador.js";
+import { t } from "./idioma.js";
 
 const COLS = 20, FILAS = 14, L = 32;
 const TECLAS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
@@ -7,11 +8,11 @@ const leer = () => { try { return Number(localStorage.getItem("cuarto-record")) 
 const guardar = (n) => { try { localStorage.setItem("cuarto-record", n); } catch { /* sin almacenamiento */ } };
 
 export function crearSerpiente() {
-  const c = el("canvas", { width: COLS * L, height: FILAS * L, "aria-label": "Tablero de juego" });
+  const c = el("canvas", { width: COLS * L, height: FILAS * L, "aria-label": t("Tablero de juego") });
   const ctx = c.getContext("2d");
   const marcador = el("p", { class: "marcador", role: "status" });
-  const boton = el("button", { class: "boton", onclick: () => (jugando ? pausar() : jugar()) }, "Jugar");
-  const cruceta = el("div", { class: "cruceta" }, [["Arriba", "ArrowUp"], ["Izquierda", "ArrowLeft"], ["Abajo", "ArrowDown"], ["Derecha", "ArrowRight"]].map(([n, t]) => el("button", { "aria-label": n, "data-t": t, onpointerdown: () => girar(TECLAS[t]) })));
+  const boton = el("button", { class: "boton", onclick: () => (jugando ? pausar() : jugar()) }, t("Jugar"));
+  const cruceta = el("div", { class: "cruceta" }, [["Arriba", "ArrowUp"], ["Izquierda", "ArrowLeft"], ["Abajo", "ArrowDown"], ["Derecha", "ArrowRight"]].map(([n, k]) => el("button", { "aria-label": t(n), "data-t": k, onpointerdown: () => girar(TECLAS[k]) })));
   const nodo = el("div", { class: "juego", tabindex: "0", onkeydown: tecla }, c, el("div", { class: "mandos" }, marcador, boton), cruceta);
   let serp, dir, cola, manzana, puntos, record = leer(), jugando = false, muerta, reloj;
 
@@ -92,8 +93,8 @@ export function crearSerpiente() {
       ctx.arc((hx + 0.5 + dir[0] * 0.12 + dir[1] * 0.17 * s) * L, (hy + 0.5 + dir[1] * 0.12 + dir[0] * 0.17 * s) * L, L * 0.08, 0, 7);
       ctx.fill();
     }
-    marcador.textContent = (muerta ? "Te has chocado. " : "") + `Manzanas: ${puntos}. Récord: ${record}.`;
-    boton.textContent = jugando ? "Pausa" : muerta ? "Otra partida" : puntos || serp[0][0] !== 6 ? "Seguir" : "Jugar";
+    marcador.textContent = (muerta ? t("Te has chocado. ") : "") + t("Manzanas: {puntos}. Récord: {record}.", { puntos, record });
+    boton.textContent = t(jugando ? "Pausa" : muerta ? "Otra partida" : puntos || serp[0][0] !== 6 ? "Seguir" : "Jugar");
   }
 
   let toque;

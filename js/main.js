@@ -15,16 +15,16 @@ import { crearNitidez } from "./nitidez.js";
 import { horaMadrid, escribirHora, solDeHoy, cieloA } from "./tiempo.js";
 import { resaltar, ventana as tamVentana, pulso } from "./resaltar.js";
 import { texturaHalo, cargarFoto, repintarTexturas } from "./texturas.js";
-import { libros } from "../contenido/libros.js";
-import { viajes } from "../contenido/viajes.js";
-import { perfil } from "../contenido/perfil.js";
+import { libros, viajes, perfil } from "./contenido.js";
+import { t as tr, enumerar } from "./idioma.js";
 
 const $ = (id) => document.getElementById(id);
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const estrecha = () => innerWidth < 760;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-$("rotulo").textContent = document.title = perfil.titulo;
+$("rotulo").textContent = perfil.titulo;
+document.title = `${perfil.nombre}, ${perfil.puesto}`;
 
 /* ---------- animaciones ---------- */
 
@@ -71,7 +71,7 @@ try {
 
 function sin3D() {
   terminar();
-  $("aviso").textContent = "Tu navegador no puede mostrar la habitación en 3D, pero el ordenador sí funciona.";
+  $("aviso").textContent = tr("Tu navegador no puede mostrar la habitación en 3D, pero el ordenador sí funciona.");
   document.body.dataset.vista = "ordenador";
   document.body.classList.add("sin3d");
   $("pantalla").inert = false;
@@ -224,7 +224,7 @@ function iluminar() {
   $("ahora").textContent = texto;
   barra.value = Math.floor(hora * 60 + 0.01) % 1440;
   barra.style.setProperty("--p", barra.value / 1439);
-  barra.setAttribute("aria-valuetext", `${texto}, ${k > 0.5 ? "de noche" : "de día"}`);
+  barra.setAttribute("aria-valuetext", tr(k > 0.5 ? "{hora}, de noche" : "{hora}, de día", { hora: texto }));
   $("restablecer").disabled = enVivo;
   ordenador?.enHora();
   sombraSucia = sucio = true;
@@ -470,7 +470,7 @@ function elegir(pais) {
   if (pais) volarA(pais.lon, pais.lat, lejosGlobo() * 0.42);
   else volarA(...EUROPA, lejosGlobo());
 }
-$("viajes").textContent = "Globo terráqueo con los países en los que he estado: " + new Intl.ListFormat("es").format(mundo.paises.map((p) => p.nombre)) + ".";
+$("viajes").textContent = tr("Globo terráqueo con los países en los que he estado: {lista}.", { lista: enumerar(mundo.paises.map((p) => p.nombre)) });
 const carteles = mundo.paises.map((p) => el("span", {}, p.nombre));
 $("paises").append(...carteles);
 
@@ -602,8 +602,8 @@ function llevarDisco(d, u1, espera = 0) {
   }, { espera, curva: lineal });
 }
 function rotularDiscos(suena) {
-  estanteria.tocadiscos.userData.nombre = !elegidoDisco ? "Tocadiscos" : suena ? "Parar el disco" : `Tocadiscos: ${elegidoDisco.datos.titulo}`;
-  for (const d of discos) d.funda.userData.nombre = d === elegidoDisco ? "Guardar el disco" : d.nombre;
+  estanteria.tocadiscos.userData.nombre = !elegidoDisco ? tr("Tocadiscos") : suena ? tr("Parar el disco") : tr("Tocadiscos: {titulo}", elegidoDisco.datos);
+  for (const d of discos) d.funda.userData.nombre = d === elegidoDisco ? tr("Guardar el disco") : d.nombre;
 }
 
 const musica = crearMusica($("musica"), {
@@ -655,7 +655,7 @@ function invitarDisco() {
     colocarDisco(d);
   }, { espera: (activas.has("camara") ? 1000 : 0) + i * 110, curva: lineal }));
 }
-$("discos").append(...discos.map((d) => el("button", { onclick: () => elegirDisco(d) }, "Poner " + d.nombre)));
+$("discos").append(...discos.map((d) => el("button", { onclick: () => elegirDisco(d) }, tr("Poner {disco}", { disco: d.nombre }))));
 
 /* ---------- navegación ---------- */
 
@@ -787,7 +787,7 @@ async function aplicar(r, ms) {
   $("discos").hidden = v !== "estanteria";
   $("volver").hidden = v === "fuera";
   $("viajes").hidden = v !== "globo";
-  const vuelve = { dentro: "Salir de la habitación", globo: "Volver a la estantería", libro: "Volver a la estantería", estudios: "Volver a la estantería", experiencia: "Volver a la estantería", pista: "Volver a la pizarra" }[v] ?? "Volver a la habitación";
+  const vuelve = tr({ dentro: "Salir de la habitación", globo: "Volver a la estantería", libro: "Volver a la estantería", estudios: "Volver a la estantería", experiencia: "Volver a la estantería", pista: "Volver a la pizarra" }[v] ?? "Volver a la habitación");
   $("volver").title = vuelve;
   $("volver").setAttribute("aria-label", vuelve);
   etiquetar(null);
@@ -918,9 +918,9 @@ function asomar(tomo, cuanto) {
 
 const tocables = [
   { o: estanteria.grupo, sitio: "arriba" }, { o: cuarto.ordenador, sitio: "arriba" }, { o: cuarto.armario, sitio: "arriba" }, { o: cuarto.ventana, sitio: "arriba" },
-  { o: estanteria.globo, nombre: "Viajes", sitio: "derecha" }, { o: estanteria.carpetas.estudios, nombre: "Estudios", sitio: "izquierda" },
-  { o: estanteria.carpetas.experiencia, nombre: "Experiencia", sitio: "izquierda" },
-  { o: estanteria.tocadiscos, nombre: "Tocadiscos", sitio: "derecha" },
+  { o: estanteria.globo, nombre: tr("Viajes"), sitio: "derecha" }, { o: estanteria.carpetas.estudios, nombre: tr("Estudios"), sitio: "izquierda" },
+  { o: estanteria.carpetas.experiencia, nombre: tr("Experiencia"), sitio: "izquierda" },
+  { o: estanteria.tocadiscos, nombre: tr("Tocadiscos"), sitio: "derecha" },
   { o: cuarto.pizarra.grupo, sitio: "arriba", plegable: true },
   { o: cuarto.lamparas[0], sitio: "arriba" }, { o: cuarto.lamparas[1], sitio: "arriba" },
 ];

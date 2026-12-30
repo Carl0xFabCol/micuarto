@@ -24,8 +24,10 @@ button { cursor: pointer; }
 #rotulo {
   position: fixed; inset: max(1.5vh, 8px) 0 auto; margin: 0; text-align: center; white-space: nowrap;
   font-size: min(21vw, 36vh); font-weight: 800; line-height: .95; letter-spacing: -.015em; color: var(--rotulo);
-  transition: transform .9s cubic-bezier(.6, 0, .3, 1); user-select: none;
+  transition: transform .9s cubic-bezier(.6, 0, .3, 1), translate .5s cubic-bezier(.3, 0, .2, 1); user-select: none;
 }
+/* Con un disco puesto, el rótulo baja para dejar sitio a la onda. */
+body:has(#musica:not([hidden])) #rotulo { translate: 0 52px; }
 body:not([data-vista="fuera"]) #rotulo { transform: translateY(-260%); }
 
 /* ---------- pantalla de carga ---------- */
@@ -70,6 +72,12 @@ body:not([data-vista="fuera"]) #rotulo { transform: translateY(-260%); }
 .redondo:hover, .redondo[aria-pressed="true"] { background: #f6cf55; }
 #volver { left: 22px; }
 #resaltar { right: 22px; }
+/* Los mandos y los avisos entran y salen con un fundido corto desde su borde de la ventana. */
+#volver, #resaltar, #musica { --sale: -14px; }
+#barra, #pista { --sale: 14px; }
+#volver, #resaltar, #musica, #barra, #pista { transition: opacity .32s ease-out, transform .32s cubic-bezier(.2, .7, .3, 1), background-color .15s, display .32s allow-discrete; }
+:is(#volver, #resaltar, #musica, #barra, #pista)[hidden] { opacity: 0; transform: translateY(var(--sale)); pointer-events: none; }
+@starting-style { #volver, #resaltar, #musica, #barra, #pista { opacity: 0; transform: translateY(var(--sale)); } }
 /* La barra es el cielo de hoy y el botón, el sol o la luna. */
 #hora { --bola: 28px; flex: 1; appearance: none; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: none; }
 #hora::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: var(--cielo); box-shadow: 0 0 0 2.5px var(--borde); }
@@ -95,11 +103,11 @@ body:not([data-vista="fuera"]) #rotulo { transform: translateY(-260%); }
 
 /* ---------- tocadiscos y copia de los textos ---------- */
 
-/* Sin tarjeta: la onda y los botones van sueltos sobre la habitación. */
-#musica { position: fixed; right: 22px; bottom: 22px; z-index: 5; display: flex; align-items: center; gap: 10px; width: 330px; }
+/* Sin tarjeta: la onda y los botones van sueltos arriba, entre el botón de volver y el de resaltar. */
+#musica { position: fixed; inset: 22px 84px auto; z-index: 5; display: flex; align-items: center; gap: 8px; max-width: 420px; margin: 0 auto; }
 #musica iframe { position: fixed; right: 0; bottom: 0; z-index: -1; width: 200px; height: 200px; border: 0; opacity: 0; pointer-events: none; }
-#musica .redondo { position: static; flex: none; width: 44px; height: 44px; }
-.onda { flex: 1; display: flex; align-items: center; gap: 1px; height: 48px; }
+#musica .redondo { position: static; flex: none; width: 40px; height: 40px; }
+.onda { flex: 1; display: flex; align-items: center; gap: 1px; height: 40px; }
 .onda i { flex: 1; height: calc(var(--a) * 100%); min-height: 6px; border: 1.5px solid #1f2747; border-radius: 4px; background: #fff; animation: late .5s calc(var(--n) * -.13s) ease-in-out infinite alternate paused; }
 .onda .pasada { background: #f6cf55; }
 .suena .onda i { animation-play-state: running; }
@@ -111,7 +119,6 @@ body:not([data-vista="fuera"]) #rotulo { transform: translateY(-260%); }
 #musica p { flex: 1 0 100%; margin: 0; padding: 0 4px; line-height: 1.3; }
 #musica .boton { background: #e4e9ff; }
 #musica .boton:hover { background: #f6cf55; }
-@media (max-width: 1440px) { body[data-vista="dentro"] #musica { bottom: 84px; } }
 
 #hoja {
   position: fixed; z-index: 3; inset: 0 0 0 auto; width: min(620px, 46vw); padding: clamp(40px, 9vh, 96px) clamp(28px, 4vw, 68px) 48px;
@@ -240,8 +247,12 @@ body.usando #escena, body.usando #escena canvas { pointer-events: none; }
   #hora { order: 3; flex: 1 0 100%; }
   #volver { left: 12px; top: 12px; } #resaltar { right: 12px; top: 12px; }
   #hoja { inset: 42% 0 0; width: auto; padding: 26px 22px 40px; font-size: 17.5px; }
-  #musica { left: 12px; right: 12px; bottom: 12px; width: auto; }
-  body[data-vista="dentro"] #musica { bottom: 104px; }
+  #musica { inset: 14px 70px auto; }
+  #musica .redondo { width: 44px; height: 44px; }
+  #musica.fallo { padding: 10px; gap: 6px; }
+  #musica .boton { padding: 9px 10px; font-size: 15.5px; }
+  .onda i:nth-child(3n) { display: none; } /* menos barras, para que se siga viendo por dónde va */
+  body:has(#musica:not([hidden])) #rotulo { translate: 0 max(0px, 70px - 9vh); }
 }
 @container pantalla (max-width: 620px) {
   .ventana { inset: 0 !important; width: auto !important; height: auto !important; border: 0; border-radius: 0; }

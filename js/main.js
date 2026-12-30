@@ -555,7 +555,7 @@ function encuadreFicha() {
   const f = ficha, p = cuarto.pizarra.buscar(f.id), px = p.x / 100, py = p.y / 100;
   const ppm = Math.min(Math.max(cabeFicha(p, f, f.abajo), (0.8 * f.ancho) / f.w), (innerWidth * 0.94) / f.w);
   const alto = innerHeight / ppm, d = alto / (2 * tan), borde = alto * 0.03;
-  const arriba = Math.max(py + p.h / 200, f.y + f.h / 2) + (f.abajo ? 62 / ppm : borde), abajo = Math.min(py - p.h / 200, f.y - f.h / 2) - borde;
+  const arriba = Math.max(py + p.h / 200, f.y + f.h / 2) + (f.abajo || !$("musica").hidden ? 62 / ppm : borde), abajo = Math.min(py - p.h / 200, f.y - f.h / 2) - borde;
   f.sobra = Math.max(0, arriba - abajo - alto);
   desliz = THREE.MathUtils.clamp(desliz, 0, f.sobra);
   const izquierda = Math.min(px - p.w / 200, f.x - f.w / 2), derecha = f.x + f.w / 2, ancho = innerWidth / ppm;
@@ -948,7 +948,7 @@ function resaltarTodo(si) {
 function colocarSenales() {
   if (!resaltados) return;
   const puestos = [], v = V(0, 0, 0);
-  for (const e of [$("barra"), $("volver"), $("resaltar")]) {
+  for (const e of [$("barra"), $("volver"), $("resaltar"), $("musica")]) {
     const r = e.getBoundingClientRect();
     puestos.push({ x0: r.left, x1: r.right, y0: r.top, y1: r.bottom });
   }

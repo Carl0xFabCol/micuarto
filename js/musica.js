@@ -40,6 +40,7 @@ export function crearMusica(raiz, { aguja, alCambiar, alQuitar }) {
   let quiere = false; // lo último que se ha pedido: que suene o que se pare
   let boton, barras = [];
 
+  const ver = (si) => ((raiz.hidden = !si), (raiz.inert = !si));
   function estado(si) {
     raiz.classList.toggle("suena", si);
     if (si !== sonando) alCambiar((sonando = si));
@@ -81,7 +82,7 @@ export function crearMusica(raiz, { aguja, alCambiar, alQuitar }) {
     boton = redondo(TRAZOS.pausa, "Pausar", alternarPausa);
     raiz.className = "";
     raiz.replaceChildren(...[medio, el("div", { class: "onda", role: "img", "aria-label": `${musica.titulo}, de ${musica.artista}` }, barras), boton, redondo(TRAZOS.quitar, "Quitar el disco", parar)].filter(Boolean));
-    raiz.hidden = false;
+    ver(true);
     pedir(true);
   }
 
@@ -160,15 +161,14 @@ export function crearMusica(raiz, { aguja, alCambiar, alQuitar }) {
     raiz.replaceChildren(...[el("p", { role: "status" }, nota),
       musica.youtube && el("a", { class: "boton", href: "https://www.youtube.com/watch?v=" + musica.youtube, target: "_blank", rel: "noopener" }, "Abrir en YouTube"),
       el("button", { class: "boton", onclick: parar }, "Cerrar")].filter(Boolean));
-    raiz.hidden = false;
+    ver(true);
   }
   function cortar() {
     const disco = puesta;
     puesta = null;
     quiere = false;
     disco?.quitar();
-    raiz.hidden = true;
-    raiz.replaceChildren();
+    ver(false); // lo que hay dentro se queda mientras se desvanece
     estado(false);
   }
   function parar() {

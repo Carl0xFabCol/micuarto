@@ -73,7 +73,8 @@ function pared(largo, hueco) {
 
 function cuadro(w, h, mapa, x, y, marco = C.blanco) {
   const g = grupo(x, y, 0.02, caja(w + 0.07, h + 0.07, 0.035, marco));
-  const p = malla(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: mapa, roughness: 0.6 }), 0, 0, 0.019);
+  // Mate del todo: sin reflejos que cambien al girar la habitación
+  const p = malla(new THREE.PlaneGeometry(w, h), new THREE.MeshPhysicalMaterial({ map: mapa, roughness: 1, specularIntensity: 0 }), 0, 0, 0.019);
   p.castShadow = false;
   g.add(p);
   return g;

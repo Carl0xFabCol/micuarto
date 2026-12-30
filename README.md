@@ -1,61 +1,67 @@
-# Mi cuarto
+# Mi cuarto (My room)
 
-Portfolio en forma de habitación 3D.
+[Español](README.es.md)
 
-Se puede visitar en https://carl0xfabcol.github.io/micuarto/
+A portfolio in the shape of a 3D room, made with Three.js. The site is in Spanish.
 
-## Verlo
+**[Visit the room](https://carl0xfabcol.github.io/micuarto/)**
 
-Los navegadores no cargan módulos abriendo el archivo directamente, así que hace falta un servidor local:
+## Running it
+
+Browsers do not load modules when you open the file directly, so you need a local server:
 
     cd micuarto
     python3 -m http.server 8000
 
-Después abre http://localhost:8000
+Then open http://localhost:8000
 
-## Cambiar el contenido
+## Changing the content
 
-| Archivo | Qué hay dentro |
+| File | What is inside |
 | --- | --- |
-| `contenido/perfil.js` | Rótulo, nombre, presentación, GitHub, LinkedIn y correo |
-| `contenido/proyectos.js` | Lo que hay en la carpeta «Proyectos» del ordenador |
-| `contenido/libros.js` | Libros de la estantería |
-| `contenido/estudios.js` | Fichas de la carpeta de estudios |
-| `contenido/experiencia.js` | Fichas de la carpeta de experiencia laboral |
-| `contenido/musica.js` | Los discos que hay junto al tocadiscos |
-| `contenido/viajes.js` | Países pintados en el globo terráqueo |
-| `contenido/pizarra.js` | Papeles e hilos de la pizarra de corcho |
-| `contenido/pizarra/` | Fotos de la pizarra; en `mini/`, sus miniaturas para verlas de lejos |
-| `contenido/capturas/` | Imágenes de los proyectos |
+| `contenido/perfil.js` | Sign, name, introduction, GitHub, LinkedIn and email |
+| `contenido/proyectos.js` | What is in the "Proyectos" (Projects) folder of the computer |
+| `contenido/libros.js` | Books on the shelf |
+| `contenido/estudios.js` | Cards in the education folder |
+| `contenido/experiencia.js` | Cards in the work experience folder |
+| `contenido/musica.js` | The records next to the turntable |
+| `contenido/viajes.js` | Countries painted on the globe |
+| `contenido/pizarra.js` | Papers and threads on the corkboard |
+| `contenido/pizarra/` | Photos on the corkboard; `mini/` has their thumbnails, for seeing them from afar |
+| `contenido/capturas/` | Images of the projects |
 
-Cada archivo explica sus campos al principio. La estantería se recoloca sola: el grosor de cada libro sale de sus páginas.
+Each file explains its fields at the top. The shelf rearranges itself: the thickness of each book comes from its page count.
 
-Al elegir un disco, el vinilo sale de su funda y va al tocadiscos mientras la canción carga en silencio; suena cuando baja la aguja. El sonido es el del vídeo oficial de YouTube, sin enseñarlo; con él, la onda es un dibujo fijo. Si tienes una canción en MP3, guárdala en `contenido/musica/` y escribe la ruta en el campo `archivo` de su disco, en `contenido/musica.js`: la onda se dibujará con su volumen real.
+When you choose a record, the vinyl leaves its sleeve and goes to the turntable while the song loads in silence; it plays when the needle drops. The sound is that of the official YouTube video, which is not shown; with it, the waveform is a fixed drawing. If you have a song as an MP3, save it in `contenido/musica/` and write its path in the `archivo` field of its record, in `contenido/musica.js`: the waveform will be drawn from its real volume.
 
-El cuadro de encima de la mesa es `contenido/cuadros/everest.webp`; para poner otra foto, que sea igual de alargada (2,8 : 1).
+The painting above the desk is `contenido/cuadros/everest.webp`; to use another photo, give it the same wide shape (2.8 : 1).
 
-## Publicarlo
+## Publishing it
 
-Es una web estática y no hay que compilar nada: GitHub Pages sirve la rama `main` tal cual, y cada `git push` actualiza la web.
+It is a static site with nothing to build: GitHub Pages serves the `main` branch as it is, and every `git push` updates the site.
 
-## Código
+## Code
 
-- `js/carga.js`: pantalla de carga; cuenta los archivos de la lista `modulepreload` de `index.html`, así que si añades uno, ponlo ahí
-- `js/habitacion.js`: suelo, paredes y muebles
-- `js/estanteria.js`: libros, carpetas y adornos
-- `js/globo.js`, `js/mundo.js`: globo terráqueo y datos del mapa
-- `js/pizarra.js`: corcho, papeles, chinchetas e hilos
-- `js/exterior.js`: el pueblo en 3D que se ve por la ventana
-- `js/ordenador.js`, `js/serpiente.js`: escritorio y juego
-- `js/lector.js`: libros y carpetas abiertos, páginas que se pasan y fichas de la pizarra
-- `js/papel.js`: reparte los textos en páginas y los pinta
-- `js/hoja.js`: copia en HTML de esos textos, para el teclado y los lectores de pantalla
-- `js/discos.js`: fundas de los discos y camino del vinilo hasta el plato
-- `js/musica.js`: reproductor del tocadiscos
-- `js/unir.js`: junta las piezas fijas de cada mueble para dibujar menos; lo que se mueva por su cuenta tiene que llevar `userData.suelto` o `accion`
-- `js/nitidez.js`: baja la resolución si el equipo va lento
-- `js/tiempo.js`: hora de Madrid y recorrido del sol y la luna
-- `js/resaltar.js`: contorno de los objetos que se pueden tocar
-- `js/main.js`: cámara, luces, clics y navegación
+- `js/carga.js`: loading screen; it counts the files in the `modulepreload` list of `index.html`, so if you add one, put it there
+- `js/habitacion.js`: floor, walls and furniture
+- `js/estanteria.js`: books, folders and ornaments
+- `js/globo.js`, `js/mundo.js`: globe and map data
+- `js/pizarra.js`: cork, papers, pins and threads
+- `js/exterior.js`: the 3D village seen through the window
+- `js/ordenador.js`, `js/serpiente.js`: desktop and game
+- `js/lector.js`: open books and folders, turning pages and corkboard cards
+- `js/papel.js`: splits the texts into pages and paints them
+- `js/hoja.js`: HTML copy of those texts, for the keyboard and screen readers
+- `js/discos.js`: record sleeves and the path of the vinyl to the platter
+- `js/musica.js`: turntable player
+- `js/unir.js`: joins the fixed parts of each piece of furniture to draw less; anything that moves on its own needs `userData.suelto` or `accion`
+- `js/nitidez.js`: lowers the resolution if the computer is slow
+- `js/tiempo.js`: Madrid time and the path of the sun and the moon
+- `js/resaltar.js`: outline of the objects you can touch
+- `js/main.js`: camera, lights, clicks and navigation
 
-El mapa sale de Natural Earth (dominio público). Three.js r188 (MIT) está en `vendor/`, minificado por jsDelivr; las tipografías Gabarito, Literata y Reenie Beanie (OFL) y Special Elite (Apache 2.0), en `fuentes/`. Las imágenes de la pizarra son de dominio público, salvo la foto de Juan Maldacena (CC BY 3.0) y la de santa Teresa (CC BY-SA 4.0); el crédito de cada una está en `contenido/pizarra.js` y sale en su hoja. El cuadro del Everest es un recorte de [Everest Nuptse sunset panorama](https://commons.wikimedia.org/wiki/File:Everest_Nuptse_sunset_panorama.jpg), de Konstantin Viktorov (CC BY-SA 3.0).
+## Licenses
+
+The code is under the [MIT](LICENSE) license, which does not cover the third-party material below.
+
+The map comes from Natural Earth (public domain). Three.js r188 (MIT) is in `vendor/`, minified by jsDelivr; the Gabarito, Literata and Reenie Beanie (OFL) and Special Elite (Apache 2.0) typefaces are in `fuentes/`. The corkboard images are in the public domain, except the photo of Juan Maldacena (CC BY 3.0) and the one of Saint Teresa (CC BY-SA 4.0); the credit for each is in `contenido/pizarra.js` and appears on its sheet. The Everest painting is a crop of [Everest Nuptse sunset panorama](https://commons.wikimedia.org/wiki/File:Everest_Nuptse_sunset_panorama.jpg), by Konstantin Viktorov (CC BY-SA 3.0).

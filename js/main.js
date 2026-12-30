@@ -99,9 +99,10 @@ const controles = new OrbitControls(camara, renderer.domElement);
 Object.assign(controles, { enableDamping: true, dampingFactor: 0.07, enablePan: false, minPolarAngle: 0.25, maxPolarAngle: 1.5, rotateSpeed: 0.7 });
 
 await avance(74);
-const [everest] = await Promise.all([cargarFoto("contenido/cuadros/everest.webp"), document.fonts.load("700 40px Gabarito").catch(() => {}), document.fonts.load("500 40px Gabarito").catch(() => {})]);
+const CUADROS = ["everest", "hilma-af-klint", "ethereum", "merkle", "benicassim"];
+const [cuadros] = await Promise.all([Promise.all(CUADROS.map((n) => cargarFoto(`contenido/cuadros/${n}.webp`))), document.fonts.load("700 40px Gabarito").catch(() => {}), document.fonts.load("500 40px Gabarito").catch(() => {})]);
 await avance(82);
-const cuarto = crearHabitacion(everest);
+const cuarto = crearHabitacion(cuadros);
 await avance(88);
 const estanteria = crearEstanteria(libros, viajes);
 await avance(91);

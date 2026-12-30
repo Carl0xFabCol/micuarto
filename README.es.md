@@ -35,7 +35,7 @@ Cada archivo explica sus campos al principio. La estantería se recoloca sola: e
 
 Al elegir un disco, el vinilo sale de su funda y va al tocadiscos mientras la canción carga en silencio; suena cuando baja la aguja. El sonido es el del vídeo oficial de YouTube, sin enseñarlo; con él, la onda es un dibujo fijo. Si tienes una canción en MP3, guárdala en `contenido/musica/` y escribe la ruta en el campo `archivo` de su disco, en `contenido/musica.js`: la onda se dibujará con su volumen real.
 
-El cuadro de encima de la mesa es `contenido/cuadros/everest.webp`; para poner otra foto, que sea igual de alargada (2,8 : 1).
+Los cuadros están en `contenido/cuadros/`. Para cambiar uno, guarda la foto nueva con el mismo nombre y la misma forma: `everest.webp`, encima de la mesa, mide 2,8 : 1; `hilma-af-klint.webp` y `ethereum.webp`, junto a la puerta, 3 : 4; `merkle.webp` y `benicassim.webp`, junto a la pizarra, 23 : 30.
 
 ## Idiomas
 
@@ -74,4 +74,4 @@ Es una web estática y no hay que compilar nada: GitHub Pages sirve la rama `mai
 
 El código está bajo licencia [MIT](LICENSE), que no cubre el material de terceros que sigue.
 
-El mapa sale de Natural Earth (dominio público). Three.js r188 (MIT) está en `vendor/`, minificado por jsDelivr; las tipografías Gabarito, Literata y Reenie Beanie (OFL) y Special Elite (Apache 2.0), en `fuentes/`. Las imágenes de la pizarra son de dominio público, salvo la foto de Juan Maldacena (CC BY 3.0) y la de santa Teresa (CC BY-SA 4.0); el crédito de cada una está en `contenido/pizarra.js` y sale en su hoja. El cuadro del Everest es un recorte de [Everest Nuptse sunset panorama](https://commons.wikimedia.org/wiki/File:Everest_Nuptse_sunset_panorama.jpg), de Konstantin Viktorov (CC BY-SA 3.0).
+El mapa sale de Natural Earth (dominio público). Three.js r188 (MIT) está en `vendor/`, minificado por jsDelivr; las tipografías Gabarito, Literata y Reenie Beanie (OFL) y Special Elite (Apache 2.0), en `fuentes/`. Las imágenes de la pizarra son de dominio público, salvo la foto de Juan Maldacena (CC BY 3.0) y la de santa Teresa (CC BY-SA 4.0); el crédito de cada una está en `contenido/pizarra.js` y sale en su hoja. El cuadro del Everest es un recorte de [Everest Nuptse sunset panorama](https://commons.wikimedia.org/wiki/File:Everest_Nuptse_sunset_panorama.jpg), de Konstantin Viktorov (CC BY-SA 3.0). El de la pirámide es el [Retablo n.º 1](https://commons.wikimedia.org/wiki/File:Hilma_af_Klint_-_Altarpiece_No._1_Group_X_(13919).jpg), de Hilma af Klint (1915, dominio público); los de Ethereum, el árbol de Merkle y Benicàssim se dibujaron para esta habitación.

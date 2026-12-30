@@ -89,7 +89,7 @@ function cuadro(w, h, mapa, x, y, marco = C.blanco) {
   return g;
 }
 
-function crearParedes(everest) {
+function crearParedes([everest, hilma, ethereum, merkle, benicassim]) {
   const total = ANCHO + GROSOR * 2;
   const trasera = pared(total);
   trasera.position.z = -FONDO / 2;
@@ -105,14 +105,14 @@ function crearParedes(everest) {
   const derecha = pared(FONDO);
   derecha.position.x = ANCHO / 2;
   derecha.rotation.y = -Math.PI / 2;
-  derecha.add(crearPuerta(1.2), cuadro(0.6, 0.8, texturaCuadro("#e8573f", "ondas"), -0.35, 1.75), cuadro(0.42, 0.56, texturaCuadro("#63b872", "puntos"), 0.32, 1.87));
+  derecha.add(crearPuerta(1.2), cuadro(0.6, 0.8, hilma ?? texturaCuadro("#e8573f", "ondas"), -0.35, 1.75), cuadro(0.42, 0.56, ethereum ?? texturaCuadro("#63b872", "puntos"), 0.32, 1.87));
 
   const frente = pared(total);
   frente.position.z = FONDO / 2;
   frente.rotation.y = Math.PI;
   const pizarra = crearPizarra();
   pizarra.grupo.position.set(-0.5, 1.72, 0);
-  frente.add(pizarra.grupo, cuadro(0.46, 0.6, texturaCuadro("#27325e", "luna"), 1.62, 1.85), cuadro(0.46, 0.6, texturaCuadro("#f6cf55", "cuadros"), 2.24, 1.85));
+  frente.add(pizarra.grupo, cuadro(0.46, 0.6, merkle ?? texturaCuadro("#27325e", "luna"), 1.62, 1.85), cuadro(0.46, 0.6, benicassim ?? texturaCuadro("#f6cf55", "cuadros"), 2.24, 1.85));
 
   // «fuera» dice si un punto está al otro lado de la pared: entonces se pliega para dejar ver el interior.
   return {
@@ -319,15 +319,15 @@ function alfombraYPuf() {
 
 /* ---------- montaje ---------- */
 
-// «everest» es la foto del cuadro de encima de la mesa.
-export function crearHabitacion(everest) {
+// «cuadros» son las fotos de los cuadros, en el orden de CUADROS en main.js; la que falte se cambia por un dibujo.
+export function crearHabitacion(cuadros) {
   const raiz = new THREE.Group();
   const suelo = malla(new THREE.BoxGeometry(ANCHO, 0.04, FONDO), new THREE.MeshStandardMaterial({
     roughness: 0.62,
     map: texturaSuelo(ANCHO, FONDO, [[-2.95, 0, 1.3, 2.3], [-2.95, -0.63, 0.44, 0.5], [-2.9, -2.45, 1.5, 0.34], [-1, -2.44, 2.2, 0.7], [1.75, -2.45, 1.14, 0.6], [2.34, 1.86, 0.36, 0.36], [2, -0.7, 0.7, 0.7]]),
   }), 0, -0.02, 0);
   const base = caja(ANCHO + GROSOR * 2, 0.24, FONDO + GROSOR * 2, C.canto, 0, -0.165, 0, 0.05);
-  const { paredes, ventana, pizarra } = crearParedes(everest);
+  const { paredes, ventana, pizarra } = crearParedes(cuadros);
   const mesa = escritorio(), pc = ordenador(), noche = mesilla(), ropero = armario();
   const [alfombra, puf] = alfombraYPuf();
   raiz.add(suelo, base, ...paredes.map((p) => p.g));

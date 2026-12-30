@@ -35,7 +35,7 @@ Each file explains its fields at the top. The shelf rearranges itself: the thick
 
 When you choose a record, the vinyl leaves its sleeve and goes to the turntable while the song loads in silence; it plays when the needle drops. The sound is that of the official YouTube video, which is not shown; with it, the waveform is a fixed drawing. If you have a song as an MP3, save it in `contenido/musica/` and write its path in the `archivo` field of its record, in `contenido/musica.js`: the waveform will be drawn from its real volume.
 
-The painting above the desk is `contenido/cuadros/everest.webp`; to use another photo, give it the same wide shape (2.8 : 1).
+The pictures on the walls are in `contenido/cuadros/`. To change one, save the new photo with the same name and shape: `everest.webp`, above the desk, is 2.8 : 1; `hilma-af-klint.webp` and `ethereum.webp`, by the door, 3 : 4; `merkle.webp` and `benicassim.webp`, by the corkboard, 23 : 30.
 
 ## Languages
 
@@ -74,4 +74,4 @@ It is a static site with nothing to build: GitHub Pages serves the `main` branch
 
 The code is under the [MIT](LICENSE) license, which does not cover the third-party material below.
 
-The map comes from Natural Earth (public domain). Three.js r188 (MIT) is in `vendor/`, minified by jsDelivr; the Gabarito, Literata and Reenie Beanie (OFL) and Special Elite (Apache 2.0) typefaces are in `fuentes/`. The corkboard images are in the public domain, except the photo of Juan Maldacena (CC BY 3.0) and the one of Saint Teresa (CC BY-SA 4.0); the credit for each is in `contenido/pizarra.js` and appears on its sheet. The Everest painting is a crop of [Everest Nuptse sunset panorama](https://commons.wikimedia.org/wiki/File:Everest_Nuptse_sunset_panorama.jpg), by Konstantin Viktorov (CC BY-SA 3.0).
+The map comes from Natural Earth (public domain). Three.js r188 (MIT) is in `vendor/`, minified by jsDelivr; the Gabarito, Literata and Reenie Beanie (OFL) and Special Elite (Apache 2.0) typefaces are in `fuentes/`. The corkboard images are in the public domain, except the photo of Juan Maldacena (CC BY 3.0) and the one of Saint Teresa (CC BY-SA 4.0); the credit for each is in `contenido/pizarra.js` and appears on its sheet. The Everest painting is a crop of [Everest Nuptse sunset panorama](https://commons.wikimedia.org/wiki/File:Everest_Nuptse_sunset_panorama.jpg), by Konstantin Viktorov (CC BY-SA 3.0). The one with the pyramid is [Altarpiece No. 1](https://commons.wikimedia.org/wiki/File:Hilma_af_Klint_-_Altarpiece_No._1_Group_X_(13919).jpg), by Hilma af Klint (1915, public domain); the Ethereum, Merkle tree and Benicàssim ones were drawn for this room.

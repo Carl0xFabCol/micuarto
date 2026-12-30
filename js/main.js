@@ -284,12 +284,16 @@ const lejos = (w, h) => Math.max(h / (2 * tan), w / (2 * tan * camara.aspect));
 const paseo = { x: 0, y: 0, d: Infinity };
 const enPizarra = (x, y) => V(0.5 - x, 1.72 + y, 2.46);
 const lejosPizarra = () => Math.max(lejos(0, CORCHO.alto * 1.14), Math.min(lejos(CORCHO.ancho * 1.05, 0), 4.1));
-function pasear(dx, dy, zoom = 1) {
+// Cambia por dónde vas sin salirse del corcho. No mueve la cámara: de eso se encarga «pasear» o el viaje hasta la pizarra.
+function acotarPaseo(dx = 0, dy = 0, zoom = 1) {
   paseo.d = THREE.MathUtils.clamp(Math.min(paseo.d, lejosPizarra()) * zoom, 0.7, lejosPizarra());
   const tope = (lado, ve) => Math.max(0, lado / 2 + 0.06 - ve);
   const tx = tope(CORCHO.ancho, paseo.d * tan * camara.aspect), ty = tope(CORCHO.alto, paseo.d * tan);
   paseo.x = THREE.MathUtils.clamp(paseo.x + dx, -tx, tx);
   paseo.y = THREE.MathUtils.clamp(paseo.y + dy, -ty, ty);
+}
+function pasear(dx, dy, zoom = 1) {
+  acotarPaseo(dx, dy, zoom);
   if (ruta !== "pizarra" || activas.has("camara")) return;
   const { desde, hacia } = encuadre("pizarra");
   camara.position.copy(desde);
@@ -817,7 +821,7 @@ async function aplicar(r, ms) {
     repintarPizarra(estrecha() ? 16 : 24, v === "pista" && r.slice(6));
     // Al volver de un papel, la pizarra sigue por donde estaba ese papel.
     if (v === "pista" && paseo.d < lejosPizarra()) { const p = cuarto.pizarra.buscar(r.slice(6)); Object.assign(paseo, { x: p.x / 100, y: p.y / 100 }); }
-    pasear(0, 0);
+    acotarPaseo();
   } else if (enCorcho(antes)) {
     foco = 0;
     activas.delete("foco");

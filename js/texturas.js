@@ -270,6 +270,13 @@ export const texturaAlfombra = () =>
     }
   });
 
+// Una foto como textura; si no se puede cargar, null.
+export const cargarFoto = (ruta) =>
+  new THREE.TextureLoader().loadAsync(ruta).then(
+    (t) => Object.assign(t, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 }),
+    () => (console.warn(`No encuentro la imagen ${ruta}`), null),
+  );
+
 export const texturaCuadro = (color, dibujo) =>
   textura(480, 640, (ctx, w, h) => {
     ctx.fillStyle = color;

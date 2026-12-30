@@ -1,80 +1,156 @@
-// El tocadiscos. Suena el archivo de contenido/musica.js si lo hay y, si no, el vídeo oficial de YouTube.
+// El tocadiscos. Suena el archivo de contenido/musica.js si lo hay y, si no, el vídeo oficial de YouTube, que no se ve.
+// En pantalla solo quedan la onda de la canción, la pausa y el botón de quitar el disco.
 import { el } from "./ordenador.js";
+import { azar } from "./texturas.js";
 import { musica } from "../contenido/musica.js";
 
 const YT = "https://www.youtube-nocookie.com";
+const BARRAS = 32;
+const TRAZOS = { pausa: "M8.5 5.5v13M15.5 5.5v13", sigue: "M8 5.2v13.6L18.5 12z", quitar: "M6 6l12 12M18 6 6 18" };
+
+// YouTube no deja leer el sonido, así que con él la onda es un dibujo fijo; lo que avanza sí es la canción.
+function ondaDibujada() {
+  const r = azar(23);
+  return Array.from({ length: BARRAS }, (_, i) => {
+    const t = i / (BARRAS - 1), cuerpo = Math.min(1, 0.35 + t * 3, 0.3 + (1 - t) * 4) * (Math.abs(t - 0.56) < 0.07 ? 0.5 : 1);
+    return cuerpo * (0.5 + 0.5 * r());
+  });
+}
+
+// Con un archivo propio se mide de verdad: el volumen de cada tramo.
+async function ondaMedida(ruta) {
+  const datos = await (await fetch(ruta)).arrayBuffer();
+  const muestras = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(datos)).getChannelData(0);
+  const tramo = Math.floor(muestras.length / BARRAS), paso = Math.max(1, Math.floor(tramo / 4000));
+  const v = Array.from({ length: BARRAS }, (_, i) => {
+    let s = 0, n = 0;
+    for (let j = i * tramo; j < (i + 1) * tramo; j += paso, n++) s += muestras[j] ** 2;
+    return Math.sqrt(s / n);
+  });
+  const tope = Math.max(...v) || 1;
+  return v.map((x) => Math.max(0.12, x / tope));
+}
 
 // «alCambiar» recibe true mientras suena de verdad.
 export function crearMusica(raiz, alCambiar) {
-  let puesta = null; // lo que hay que hacer para quitar el disco
+  let puesta = null; // el disco que hay puesto: { tocar, pausar, quitar }
   let sonando = false;
-  const estado = (si) => si !== sonando && alCambiar((sonando = si));
-  const enlace = "https://www.youtube.com/watch?v=" + musica.youtube;
+  let quiere = false; // lo último que se ha pedido: que suene o que se pare
+  let boton, barras = [];
 
-  function tarjeta(medio, nota) {
+  function estado(si) {
+    raiz.classList.toggle("suena", si);
+    if (si !== sonando) alCambiar((sonando = si));
+  }
+  function pedir(si) {
+    quiere = si;
+    boton.setAttribute("aria-label", (boton.title = si ? "Pausar" : "Reanudar"));
+    boton.firstElementChild.firstElementChild.setAttribute("d", TRAZOS[si ? "pausa" : "sigue"]);
+  }
+  const alternarPausa = () => (pedir(!quiere), quiere ? puesta.tocar() : puesta.pausar());
+  const avanza = (t, total) => total > 0 && barras.forEach((b, i) => b.classList.toggle("pasada", (i + 0.5) / BARRAS <= t / total));
+  const medir = (onda) => barras.forEach((b, i) => b.style.setProperty("--a", onda[i].toFixed(3)));
+
+  function redondo(trazo, nombre, onclick) {
+    const b = el("button", { class: "redondo", title: nombre, "aria-label": nombre, onclick });
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${trazo}"/></svg>`;
+    return b;
+  }
+
+  function tarjeta(medio) {
+    barras = Array.from({ length: BARRAS }, (_, i) => el("i", { style: `--n:${(i * 7) % 11}` }));
+    medir(ondaDibujada());
+    boton = redondo(TRAZOS.pausa, "Pausar", alternarPausa);
+    raiz.className = "";
+    raiz.replaceChildren(...[medio, el("div", { class: "onda", role: "img", "aria-label": `${musica.titulo}, de ${musica.artista}` }, barras), boton, redondo(TRAZOS.quitar, "Quitar el disco", parar)].filter(Boolean));
     raiz.hidden = false;
-    raiz.replaceChildren(...[medio, el("div", {},
-      el("p", { role: "status" }, el("strong", {}, musica.titulo), el("span", {}, nota ?? musica.artista)),
-      nota && musica.youtube && el("a", { class: "boton", href: enlace, target: "_blank", rel: "noopener" }, "Abrir en YouTube"),
-      el("button", { class: "boton", onclick: parar }, nota ? "Cerrar" : "Parar"))].filter(Boolean));
+    pedir(true);
   }
 
   function conArchivo() {
     const audio = new Audio(musica.archivo);
+    const falla = () => puesta === disco && (parar(), musica.youtube ? conYoutube() : fallo("No se ha podido reproducir el archivo."));
+    const tocar = () => audio.play().catch((e) => puesta === disco && (e.name === "NotAllowedError" ? pedir(false) : e.name !== "AbortError" && falla()));
+    const disco = (puesta = { tocar, pausar: () => audio.pause(), quitar: () => ((audio.onerror = null), audio.pause()) });
     audio.loop = true;
-    audio.onplaying = () => estado(true);
-    audio.onpause = () => estado(false);
-    const falla = () => puesta === quitar && (parar(), musica.youtube ? conYoutube() : fallo("No se ha podido reproducir el archivo."));
-    const quitar = () => ((audio.onerror = null), audio.pause());
+    audio.onplaying = () => puesta === disco && (pedir(true), estado(true));
+    audio.onpause = () => puesta === disco && (pedir(false), estado(false));
+    audio.ontimeupdate = () => puesta === disco && avanza(audio.currentTime, audio.duration);
     audio.onerror = falla;
-    puesta = quitar;
     tarjeta(null);
-    audio.play().catch(falla);
+    ondaMedida(musica.archivo).then((onda) => puesta === disco && medir(onda), () => {});
+    tocar();
   }
 
   function conYoutube() {
     const marco = el("iframe", {
-      title: `${musica.titulo}, de ${musica.artista}, en YouTube`, allow: "autoplay; encrypted-media", referrerpolicy: "strict-origin-when-cross-origin",
-      src: `${YT}/embed/${musica.youtube}?${new URLSearchParams({ autoplay: 1, enablejsapi: 1, playsinline: 1, rel: 0, origin: location.origin })}`,
+      title: "Reproductor", "aria-hidden": "true", tabindex: "-1", allow: "autoplay; encrypted-media", referrerpolicy: "strict-origin-when-cross-origin",
+      src: `${YT}/embed/${musica.youtube}?${new URLSearchParams({ autoplay: 1, controls: 0, enablejsapi: 1, playsinline: 1, rel: 0, origin: location.origin })}`,
     });
-    let responde = false;
+    let responde = false, arranco = false, total = 0;
+    const enviar = (d) => marco.contentWindow?.postMessage(JSON.stringify({ id: 1, channel: "widget", ...d }), YT);
+    const orden = (func) => enviar({ event: "command", func, args: [] });
     const oir = (e) => {
       if (e.source !== marco.contentWindow || e.origin !== YT) return;
       let d;
       try { d = JSON.parse(e.data); } catch { return; }
       responde = true;
       if (d.event === "onError") return fallo("YouTube no deja reproducirla aquí.");
+      total = d.info?.duration || total;
+      if (d.info?.currentTime != null) avanza(d.info.currentTime, total);
       const s = d.info?.playerState;
       if (s === 0) return parar();
-      if (s != null) estado(s === 1);
+      if (s === 1) {
+        if (!arranco && !quiere) orden("pauseVideo"); // se pidió la pausa mientras cargaba
+        else pedir(true);
+        arranco = true;
+      }
+      if (s === 2) pedir(false);
+      if (s === 1 || s === 2) estado(s === 1 && quiere);
     };
     // Algunas páginas (la vista privada de claude.ai) prohíben incrustar otros sitios.
     const prohibido = (e) => e.blockedURI.includes("youtube") && fallo("Esta página no permite incrustar YouTube.");
-    marco.addEventListener("load", () => marco.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), YT));
+    marco.addEventListener("load", () => enviar({ event: "listening" }));
     addEventListener("message", oir);
     document.addEventListener("securitypolicyviolation", prohibido);
-    const plazo = setTimeout(() => responde || fallo("YouTube no responde."), 9000);
-    puesta = () => {
-      clearTimeout(plazo);
-      removeEventListener("message", oir);
-      document.removeEventListener("securitypolicyviolation", prohibido);
-      marco.remove();
+    // Si contesta pero no arranca, el navegador ha frenado la reproducción automática: queda en pausa.
+    const plazo = setTimeout(() => (responde ? arranco || pedir(false) : fallo("YouTube no responde.")), 15000);
+    puesta = {
+      tocar: () => orden("playVideo"),
+      pausar: () => orden("pauseVideo"),
+      quitar() {
+        clearTimeout(plazo);
+        removeEventListener("message", oir);
+        document.removeEventListener("securitypolicyviolation", prohibido);
+        marco.remove();
+      },
     };
     tarjeta(marco);
   }
 
   function fallo(nota) {
     parar();
-    puesta = () => {};
-    tarjeta(null, nota);
+    puesta = { quitar() {} };
+    raiz.className = "fallo";
+    raiz.replaceChildren(...[el("p", { role: "status" }, nota),
+      musica.youtube && el("a", { class: "boton", href: "https://www.youtube.com/watch?v=" + musica.youtube, target: "_blank", rel: "noopener" }, "Abrir en YouTube"),
+      el("button", { class: "boton", onclick: parar }, "Cerrar")].filter(Boolean));
+    raiz.hidden = false;
   }
   function parar() {
-    const quitar = puesta;
+    const disco = puesta;
     puesta = null;
-    quitar?.();
+    disco?.quitar();
     raiz.hidden = true;
     raiz.replaceChildren();
     estado(false);
   }
-  return { alternar: () => (puesta ? parar() : musica.archivo ? conArchivo() : conYoutube()) };
+  return {
+    // Tocar el tocadiscos pone el disco, lo quita si suena y lo reanuda si está en pausa.
+    alternar() {
+      if (!puesta) return musica.archivo ? conArchivo() : conYoutube();
+      if (puesta.tocar && !quiere) return alternarPausa();
+      parar();
+    },
+  };
 }

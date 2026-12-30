@@ -28,6 +28,19 @@ button { cursor: pointer; }
 }
 body:not([data-vista="fuera"]) #rotulo { transform: translateY(-260%); }
 
+/* ---------- pantalla de carga ---------- */
+
+/* Dos copias del dibujo: una apagada y otra que sube con el avance. Al mover solo «transform», no se para aunque el código esté ocupado. */
+#carga { --p: 0%; --alto: min(42vh, 68vw); position: fixed; left: 50%; top: 60%; translate: -50% -50%; pointer-events: none; transition: opacity .45s .15s; }
+#carga.lista { opacity: 0; }
+#carga .dibujo { position: relative; height: var(--alto); aspect-ratio: 140 / 125; }
+#carga svg { display: block; width: 100%; height: 100%; }
+#carga .dibujo > svg { opacity: .22; }
+#carga .dibujo > div { position: absolute; inset: 0; overflow: hidden; transform: translateY(calc(100% - var(--p))); }
+#carga .dibujo > div svg { transform: translateY(calc(var(--p) - 100%)); }
+#carga .dibujo > div, #carga .dibujo > div svg { transition: transform .4s ease-out; }
+#carga p { margin: 14px 0 0; text-align: center; font-weight: 800; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--rotulo); }
+
 #aviso { position: fixed; inset: auto 0 12vh; text-align: center; margin: 0; padding: 0 20px; }
 #pista { position: fixed; inset: auto 0 24px; margin: 0; text-align: center; font-size: 18px; font-weight: 500; pointer-events: none; }
 .dedo { display: none; }
@@ -82,14 +95,20 @@ body:not([data-vista="fuera"]) #rotulo { transform: translateY(-260%); }
 
 /* ---------- tocadiscos y copia de los textos ---------- */
 
-#musica { position: fixed; right: 22px; bottom: 22px; z-index: 5; width: 356px; max-width: calc(100vw - 24px); overflow: hidden; border-radius: 14px; background: #fff; color: #1f2747; }
-#musica iframe { display: block; width: 100%; height: 200px; border: 0; background: #1f2747; }
-#musica div { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 10px 10px 16px; }
-#musica p { flex: 1 1 150px; display: grid; margin: 0; line-height: 1.3; }
-#musica strong { font-weight: 600; }
-#musica span { color: #55608c; font-size: 16px; }
+/* Sin tarjeta: la onda y los botones van sueltos sobre la habitación. */
+#musica { position: fixed; right: 22px; bottom: 22px; z-index: 5; display: flex; align-items: center; gap: 10px; width: 330px; }
+#musica iframe { position: fixed; right: 0; bottom: 0; z-index: -1; width: 200px; height: 200px; border: 0; opacity: 0; pointer-events: none; }
+#musica .redondo { position: static; flex: none; width: 44px; height: 44px; }
+.onda { flex: 1; display: flex; align-items: center; gap: 1px; height: 48px; }
+.onda i { flex: 1; height: calc(var(--a) * 100%); min-height: 6px; border: 1.5px solid #1f2747; border-radius: 4px; background: #fff; animation: late .5s calc(var(--n) * -.13s) ease-in-out infinite alternate paused; }
+.onda .pasada { background: #f6cf55; }
+.suena .onda i { animation-play-state: running; }
+@keyframes late { to { transform: scaleY(.55); } }
+#musica.fallo { flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px; border-radius: 14px; background: #fff; color: #1f2747; }
+#musica p { flex: 1 0 100%; margin: 0; padding: 0 4px; line-height: 1.3; }
 #musica .boton { background: #e4e9ff; }
 #musica .boton:hover { background: #f6cf55; }
+@media (max-width: 1440px) { body[data-vista="dentro"] #musica { bottom: 84px; } }
 
 #hoja {
   position: fixed; z-index: 3; inset: 0 0 0 auto; width: min(620px, 46vw); padding: clamp(40px, 9vh, 96px) clamp(28px, 4vw, 68px) 48px;
@@ -118,13 +137,13 @@ body:not([data-vista="fuera"]) #rotulo { transform: translateY(-260%); }
 
 /* ---------- ordenador ---------- */
 
-/* Va detrás del lienzo 3D y se ve por el hueco del monitor. main.js le da tamaño y posición. */
+/* Va detrás del lienzo 3D y se ve por el hueco del monitor. main.js le da tamaño y posición y lo enseña. */
 #pantalla {
-  position: fixed; left: 0; top: 0; width: 1000px; height: 625px; transform-origin: 0 0; container: pantalla / size;
+  position: fixed; left: 0; top: 0; width: 1000px; height: 625px; transform-origin: 0 0; visibility: hidden; container: pantalla / size;
   display: flex; flex-direction: column; overflow: hidden; background: #f6cf55; box-shadow: 0 0 0 2px #27325e; color: #1f2747; font-size: 16px;
 }
 body.usando #escena, body.usando #escena canvas { pointer-events: none; }
-.sin3d #pantalla { width: 100%; height: 100%; }
+.sin3d #pantalla { width: 100%; height: 100%; visibility: visible; }
 .sin3d #escena { display: none; }
 .sin3d #aviso { bottom: 70px; }
 .mesa { position: relative; flex: 1; overflow: hidden; }

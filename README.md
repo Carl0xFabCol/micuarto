@@ -30,7 +30,9 @@ Después abre http://localhost:8000
 
 Cada archivo explica sus campos al principio. La estantería se recoloca sola: el grosor de cada libro sale de sus páginas.
 
-El tocadiscos pone el vídeo oficial de YouTube. Si tienes la canción en MP3, guárdala en `contenido/musica/` y escribe la ruta en el campo `archivo` de `contenido/musica.js`.
+El tocadiscos pone el sonido del vídeo oficial de YouTube, sin enseñarlo; con él, la onda es un dibujo fijo. Si tienes la canción en MP3, guárdala en `contenido/musica/` y escribe la ruta en el campo `archivo` de `contenido/musica.js`: la onda se dibujará con su volumen real.
+
+El cuadro de encima de la mesa es `contenido/cuadros/everest.jpg`; para poner otra foto, que sea igual de alargada (2,8 : 1).
 
 ## Publicarlo
 
@@ -38,6 +40,7 @@ Es una web estática y no hay que compilar nada: GitHub Pages sirve la rama `mai
 
 ## Código
 
+- `js/carga.js`: pantalla de carga; cuenta los archivos de la lista `modulepreload` de `index.html`, así que si añades uno, ponlo ahí
 - `js/habitacion.js`: suelo, paredes y muebles
 - `js/estanteria.js`: libros, carpetas y adornos
 - `js/globo.js`, `js/mundo.js`: globo terráqueo y datos del mapa
@@ -52,4 +55,4 @@ Es una web estática y no hay que compilar nada: GitHub Pages sirve la rama `mai
 - `js/resaltar.js`: contorno de los objetos que se pueden tocar
 - `js/main.js`: cámara, luces, clics y navegación
 
-El mapa sale de Natural Earth (dominio público). Three.js (MIT) está en `vendor/`; las tipografías Gabarito, Literata y Reenie Beanie (OFL) y Special Elite (Apache 2.0), en `fuentes/`. Las imágenes de la pizarra son de dominio público, salvo la foto de Juan Maldacena (CC BY 3.0) y la de santa Teresa (CC BY-SA 4.0); el crédito de cada una está en `contenido/pizarra.js` y sale en su hoja.
+El mapa sale de Natural Earth (dominio público). Three.js (MIT) está en `vendor/`; las tipografías Gabarito, Literata y Reenie Beanie (OFL) y Special Elite (Apache 2.0), en `fuentes/`. Las imágenes de la pizarra son de dominio público, salvo la foto de Juan Maldacena (CC BY 3.0) y la de santa Teresa (CC BY-SA 4.0); el crédito de cada una está en `contenido/pizarra.js` y sale en su hoja. El cuadro del Everest es un recorte de [Everest Nuptse sunset panorama](https://commons.wikimedia.org/wiki/File:Everest_Nuptse_sunset_panorama.jpg), de Konstantin Viktorov (CC BY-SA 3.0).

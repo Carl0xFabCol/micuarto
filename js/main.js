@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { avance, terminar } from "./carga.js";
 import { OrbitControls } from "../vendor/three/OrbitControls.js";
 import { RoomEnvironment } from "../vendor/three/RoomEnvironment.js";
 import { crearHabitacion, PANTALLA } from "./habitacion.js";
@@ -12,7 +13,7 @@ import { cargarLetras, luzPapel } from "./papel.js";
 import { crearMusica } from "./musica.js";
 import { horaMadrid, escribirHora, solDeHoy, cieloA } from "./tiempo.js";
 import { resaltar, ventana as tamVentana, pulso } from "./resaltar.js";
-import { texturaHalo } from "./texturas.js";
+import { texturaHalo, cargarFoto } from "./texturas.js";
 import { libros } from "../contenido/libros.js";
 import { viajes } from "../contenido/viajes.js";
 import { perfil } from "../contenido/perfil.js";
@@ -68,6 +69,7 @@ try {
 }
 
 function sin3D() {
+  terminar();
   $("aviso").textContent = "Tu navegador no puede mostrar la habitación en 3D, pero el ordenador sí funciona.";
   document.body.dataset.vista = "ordenador";
   document.body.classList.add("sin3d");
@@ -90,9 +92,13 @@ escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 const controles = new OrbitControls(camara, renderer.domElement);
 Object.assign(controles, { enableDamping: true, dampingFactor: 0.07, enablePan: false, minPolarAngle: 0.25, maxPolarAngle: 1.5, rotateSpeed: 0.7 });
 
-await Promise.all([document.fonts.load("700 40px Gabarito"), document.fonts.load("500 40px Gabarito"), cargarLetras()]).catch(() => {});
-const cuarto = crearHabitacion();
+await avance(74);
+const [everest] = await Promise.all([cargarFoto("contenido/cuadros/everest.jpg"), document.fonts.load("700 40px Gabarito").catch(() => {}), document.fonts.load("500 40px Gabarito").catch(() => {}), cargarLetras()]);
+await avance(82);
+const cuarto = crearHabitacion(everest);
+await avance(90);
 const estanteria = crearEstanteria(libros, viajes);
+await avance(96);
 cuarto.raiz.add(estanteria.grupo);
 cuarto.muebles.splice(2, 0, estanteria.grupo);
 escena.add(cuarto.raiz);
@@ -1081,7 +1087,7 @@ renderer.setAnimationLoop((ahora) => {
 /* ---------- entrada: se levantan las paredes y caen los muebles ---------- */
 
 const inicio = leerRuta();
-$("aviso").hidden = true;
+terminar();
 setTimeout(() => repintarPizarra(6), quieto || inicio !== "fuera" ? 300 : 3200);
 if (inicio === "fuera" && !quieto) {
   const { desde, hacia } = encuadre("fuera");

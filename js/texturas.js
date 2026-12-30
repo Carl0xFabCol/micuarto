@@ -157,7 +157,7 @@ export function dibujar(ctx, tipo, x, y, w, h, color) {
   ctx.restore();
 }
 
-function partir(ctx, texto, ancho) {
+export function partir(ctx, texto, ancho) {
   const lineas = [];
   let linea = "";
   for (const p of texto.split(/\s+/)) {

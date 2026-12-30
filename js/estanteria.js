@@ -3,8 +3,9 @@ import * as THREE from "three";
 import { mat, malla, caja } from "./habitacion.js";
 import { crearGlobo } from "./globo.js";
 import { unir } from "./unir.js";
-import { musica } from "../contenido/musica.js";
-import { textura, TIPO, texturaCubierta, texturaLomo, mezclar, DIBUJOS } from "./texturas.js";
+import { crearDiscos } from "./discos.js";
+import { discos as lista } from "../contenido/musica.js";
+import { texturaCubierta, texturaLomo, mezclar, DIBUJOS } from "./texturas.js";
 
 export const ESTANTERIA = { x: -2.15, z: -2.29, ancho: 1.52, alto: 2.32, fondo: 0.36 };
 const BALDAS = [0.1, 0.54, 0.98, 1.42, 1.86]; // altura de cada balda
@@ -60,23 +61,6 @@ function mueble() {
   return g;
 }
 
-// Surcos, un reflejo que delata el giro y la galleta con el título.
-const texturaDisco = () => textura(512, 512, (ctx, w) => {
-  const c = w / 2, circulo = (r, color) => (ctx.beginPath(), ctx.arc(c, c, r, 0, 7), (ctx.fillStyle = color), ctx.fill());
-  circulo(c, "#1b2140");
-  ctx.lineWidth = 1.5;
-  for (let r = 92; r < c - 4; r += 5) ctx.beginPath(), (ctx.strokeStyle = r % 35 < 5 ? "#11152c" : "#2c3563"), ctx.arc(c, c, r, 0, 7), ctx.stroke();
-  for (const a of [0.5, 0.5 + Math.PI]) ctx.beginPath(), (ctx.fillStyle = "rgba(180,195,255,.2)"), ctx.moveTo(c, c), ctx.arc(c, c, c - 4, a, a + 0.42), ctx.fill();
-  circulo(84, "#e8573f");
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "center";
-  ctx.font = `700 22px ${TIPO}`;
-  ctx.fillText(musica.titulo.replace(/ *\(.*/, ""), c, c - 24, 146);
-  ctx.font = `500 20px ${TIPO}`;
-  ctx.fillText(musica.artista, c, c + 42, 130);
-  circulo(8, "#f7f5ff");
-});
-
 function adornos(viajes) {
   const en = (balda, x, ancho, ...o) => {
     const g = new THREE.Group();
@@ -103,19 +87,19 @@ function adornos(viajes) {
   const balda2 = en(2, 0.42, 0.52, ...camara, ...cactus(0.2));
   balda2.userData.suelto = true; // se quita si faltan huecos para libros
 
-  // Cestos de abajo, tocadiscos y cajas
+  // Cestos de abajo, tocadiscos con sus discos y cajas
   const cesto = (x, c) => [caja(0.4, 0.26, 0.29, c, x, 0.13, 0.01, 0.03), caja(0.12, 0.03, 0.01, "#27325e", x, 0.19, 0.157, 0.004)];
   const cestos = en(0, 0, 0, ...cesto(-0.46, "#f6cf55"), ...cesto(0, "#e8573f"), ...cesto(0.46, "#8ea2e6"));
-  const disco = cil(0.125, 0.125, 0.008, "#1f2747", -0.03, 0.119, 0, 64);
-  disco.userData.suelto = true;
-  disco.material = [disco.material, new THREE.MeshStandardMaterial({ map: texturaDisco(), roughness: 0.42 }), disco.material];
+  const plato = cil(0.128, 0.128, 0.005, "#39406b", -0.03, 0.115, 0, 48), eje = cil(0.003, 0.003, 0.016, "#dfe4f5", -0.03, 0.122, 0, 10);
   // El brazo gira sobre su base; en reposo queda fuera del disco.
   const brazo = new THREE.Group();
   brazo.userData.suelto = true;
   brazo.position.set(0.155, 0.136, -0.095);
   brazo.add(caja(0.011, 0.011, 0.18, "#8391c4", 0, 0, 0.085, 0.004), caja(0.02, 0.016, 0.03, "#e8573f", 0, -0.003, 0.18, 0.004), cil(0.02, 0.022, 0.03, "#27325e", 0, -0.012, 0));
-  const tocadiscos = en(1, 0.42, 0.5, caja(0.42, 0.09, 0.31, "#c9854a", 0, 0.05, 0, 0.015), caja(0.4, 0.02, 0.29, "#f7f5ff", 0, 0.103, 0, 0.006), disco, brazo);
-  Object.assign(tocadiscos.userData, { accion: "tocadiscos", nombre: "Tocadiscos", disco, brazo, fijo: true });
+  const tocadiscos = en(1, 0.42, 0.5, caja(0.42, 0.09, 0.31, "#c9854a", 0, 0.05, 0, 0.015), caja(0.4, 0.02, 0.29, "#f7f5ff", 0, 0.103, 0, 0.006), plato, eje, brazo);
+  Object.assign(tocadiscos.userData, { accion: "tocadiscos", nombre: "Tocadiscos", brazo, fijo: true });
+  const discos = crearDiscos(lista, { desde: -UTIL / 2 + 0.01, hasta: 0.185, suelo: BALDAS[1], tocadiscos });
+  tocadiscos.userData.ancho = UTIL; // con los discos, la balda está llena
 
   // Encima: trofeo, caja y marco
   const oro = mat("#f2bb3a", { metalness: 0.55, roughness: 0.32 });
@@ -123,14 +107,14 @@ function adornos(viajes) {
   const foto = caja(0.19, 0.25, 0.022, "#cfe6f3", -0.46, 0.155, -0.038, 0.002);
   marco.rotation.x = foto.rotation.x = -0.12;
   const arriba = en(4, 0, 0, marco, foto, caja(0.36, 0.17, 0.27, "#8ea2e6", 0.0, 0.085, 0, 0.02), caja(0.37, 0.04, 0.28, "#4a5fb8", 0.0, 0.185, 0, 0.01), caja(0.11, 0.05, 0.11, "#27325e", 0.44, 0.025, 0), cil(0.012, 0.03, 0.08, oro, 0.44, 0.09, 0), cil(0.075, 0.03, 0.13, oro, 0.44, 0.19, 0));
-  return { fijos: [cestos, arriba], quitables: [null, tocadiscos, balda2, globo], globo, mundo, tocadiscos };
+  return { fijos: [cestos, arriba, discos.base, ...discos.discos.map((d) => d.funda)], quitables: [null, tocadiscos, balda2, globo], globo, mundo, tocadiscos, discos };
 }
 
 export function crearEstanteria(libros, viajes) {
   const grupo = new THREE.Group();
   grupo.position.set(ESTANTERIA.x, 0, ESTANTERIA.z);
   grupo.userData = { accion: "estanteria", nombre: "Estantería" };
-  const { fijos, quitables, globo, mundo, tocadiscos } = adornos(viajes);
+  const { fijos, quitables, globo, mundo, tocadiscos, discos } = adornos(viajes);
   grupo.add(mueble(), ...fijos, ...quitables.filter(Boolean));
 
   const archivar = (i, id, nombre, datos) => {
@@ -198,7 +182,7 @@ export function crearEstanteria(libros, viajes) {
   unir(grupo);
 
   return {
-    grupo, carpetas, globo, tocadiscos, tomos, mundo, recolocar: colocar,
+    grupo, carpetas, globo, tocadiscos, discos, tomos, mundo, recolocar: colocar,
     buscar: (id) => tomos.find((t) => t.userData.id === id),
   };
 }

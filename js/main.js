@@ -579,16 +579,83 @@ $("piezas").append(...cuarto.pizarra.papeles.map((p) => el("button", { onclick: 
 
 /* ---------- el tocadiscos ---------- */
 
-const { disco, brazo } = estanteria.tocadiscos.userData;
+const { brazo } = estanteria.tocadiscos.userData;
+const { discos, colocar: colocarDisco, girar: girarDisco } = estanteria.discos;
 const plato = { v: 0 }; // velocidad de giro, de 0 a 1
-const musica = crearMusica($("musica"), (suena) => {
-  const v0 = plato.v, a0 = brazo.rotation.y, v1 = suena ? 1 : 0;
-  animar("brazo", 700, (t) => {
-    brazo.rotation.y = a0 + (-0.52 * v1 - a0) * t;
-    plato.v = v0 + (v1 - v0) * t;
-  });
-  estanteria.tocadiscos.userData.nombre = suena ? "Parar el disco" : "Tocadiscos";
+let elegidoDisco = null, posado = null; // el disco elegido y la promesa de que su vinilo llegue al plato
+
+const lineal = (t) => t;
+function moverBrazo(si) {
+  const a0 = brazo.rotation.y;
+  return animar("brazo", 700, (t) => (brazo.rotation.y = a0 + (-0.52 * si - a0) * t));
+}
+function moverPlato(si) {
+  const v0 = plato.v;
+  animar("plato", 700, (t) => (plato.v = v0 + (si - v0) * t));
+}
+function llevarDisco(d, u1, espera = 0) {
+  const u0 = d.u;
+  // Lo que tarda depende de lo que le quede: se puede dar la vuelta a medio camino.
+  return animar("disco-" + d.funda.uuid, (u1 ? 2800 : 1900) * Math.abs(u1 - u0) + 1, (t) => {
+    d.u = u0 + (u1 - u0) * t;
+    colocarDisco(d);
+  }, { espera, curva: lineal });
+}
+function rotularDiscos(suena) {
+  estanteria.tocadiscos.userData.nombre = !elegidoDisco ? "Tocadiscos" : suena ? "Parar el disco" : `Tocadiscos: ${elegidoDisco.datos.titulo}`;
+  for (const d of discos) d.funda.userData.nombre = d === elegidoDisco ? "Guardar el disco" : d.nombre;
+}
+
+const musica = crearMusica($("musica"), {
+  async aguja() {
+    const d = elegidoDisco;
+    await posado;
+    if (d === elegidoDisco) await moverBrazo(1);
+  },
+  alCambiar(suena) {
+    moverBrazo(+suena);
+    moverPlato(+suena);
+    rotularDiscos(suena);
+  },
+  alQuitar() {
+    const d = elegidoDisco;
+    elegidoDisco = null;
+    moverBrazo(0);
+    moverPlato(0);
+    rotularDiscos(false);
+    if (d) llevarDisco(d, 0, d.u === 1 ? 350 : 0); // antes se levanta el brazo
+  },
 });
+
+function elegirDisco(d) {
+  if (d === elegidoDisco) return musica.parar();
+  const anterior = elegidoDisco;
+  elegidoDisco = d;
+  asomarDisco(d, 0);
+  if (anterior) llevarDisco(anterior, 0, anterior.u === 1 ? 350 : 0);
+  posado = llevarDisco(d, 1, anterior ? 900 : 0);
+  posado.then((llega) => llega && d === elegidoDisco && moverPlato(+musica.enMarcha()));
+  musica.poner(d.datos);
+  moverBrazo(0);
+  rotularDiscos(false);
+}
+function asomarDisco(d, cuanto) {
+  const a0 = d.asoma;
+  return animar("asoma-" + d.funda.uuid, 180, (t) => {
+    d.asoma = a0 + (cuanto - a0) * t;
+    colocarDisco(d);
+  }).then(() => (sombraSucia = sucio = true));
+}
+// Con el plato vacío, los discos se asoman uno tras otro: hay que elegir uno.
+function invitarDisco() {
+  if (ruta !== "estanteria") ir("estanteria");
+  if (quieto) return;
+  discos.forEach((d, i) => animar("asoma-" + d.funda.uuid, 520, (t) => {
+    d.asoma = Math.sin(Math.PI * t);
+    colocarDisco(d);
+  }, { espera: (activas.has("camara") ? 1000 : 0) + i * 110, curva: lineal }));
+}
+$("discos").append(...discos.map((d) => el("button", { onclick: () => elegirDisco(d) }, "Poner " + d.nombre)));
 
 /* ---------- navegación ---------- */
 
@@ -717,6 +784,7 @@ async function aplicar(r, ms) {
   $("entrar").hidden = $("pista").hidden = v !== "fuera";
   $("barra").hidden = $("resaltar").hidden = v !== "dentro";
   $("piezas").hidden = v !== "pizarra";
+  $("discos").hidden = v !== "estanteria";
   $("volver").hidden = v === "fuera";
   $("viajes").hidden = v !== "globo";
   const vuelve = { dentro: "Salir de la habitación", globo: "Volver a la estantería", libro: "Volver a la estantería", estudios: "Volver a la estantería", experiencia: "Volver a la estantería", pista: "Volver a la pizarra" }[v] ?? "Volver a la habitación";
@@ -821,8 +889,8 @@ function objetivo(cosa) {
   if (!cosa) return null;
   if (v === "pizarra" || v === "pista") return cosa.userData.accion === "pista" && "pista-" + cosa.userData.id !== ruta ? cosa : null;
   if (v === "dentro" && cosa.userData.accion === "pista") return cuarto.pizarra.grupo;
-  if (v === "dentro") return ["libro", "estudios", "experiencia"].includes(cosa.userData.accion) ? estanteria.grupo : cosa;
-  if (v === "estanteria") return ["libro", "estudios", "experiencia", "globo", "tocadiscos"].includes(cosa.userData.accion) ? cosa : null;
+  if (v === "dentro") return ["libro", "estudios", "experiencia", "disco"].includes(cosa.userData.accion) ? estanteria.grupo : cosa;
+  if (v === "estanteria") return ["libro", "estudios", "experiencia", "globo", "tocadiscos", "disco"].includes(cosa.userData.accion) ? cosa : null;
   return null;
 }
 
@@ -831,8 +899,10 @@ function etiquetar(o, e) {
   const t = $("etiqueta");
   if (o !== marcado) {
     if (marcado?.userData.sitio && marcado !== fuera) asomar(marcado, 0);
+    if (marcado?.userData.accion === "disco") asomarDisco(discos[marcado.userData.cual], 0);
     marcado = o;
     if (o?.userData.sitio && o !== fuera) asomar(o, 0.05);
+    if (o?.userData.accion === "disco" && discos[o.userData.cual] !== elegidoDisco) asomarDisco(discos[o.userData.cual], 1);
     t.textContent = o?.userData.nombre ?? "";
     t.classList.toggle("visible", !!o);
   }
@@ -1021,7 +1091,8 @@ function usar(o) {
   const { accion, id, cual } = o.userData;
   if (accion === "libro" || accion === "pista") ir(accion + "-" + id);
   else if (accion === "ventana") viajarA(esNoche ? (sol24.amanecer + sol24.ocaso) / 2 : 23, { adelante: true, ms: 2200 });
-  else if (accion === "tocadiscos") musica.alternar();
+  else if (accion === "tocadiscos") elegidoDisco ? musica.alternar() : invitarDisco();
+  else if (accion === "disco") elegirDisco(discos[cual]);
   else if (accion === "lampara") encender(cual, !lamparas[cual].encendida);
   else if (accion === "armario") {
     const a0 = armarioAbierto, a1 = a0 > 0.5 ? 0 : 1;
@@ -1121,7 +1192,7 @@ let ultimo = performance.now();
 let plantado = 0; // segundos que lleva el disco sin girar en pantalla
 const nitidez = crearNitidez(DENSIDAD, (d) => renderer.setPixelRatio(d));
 // Animaciones que no mueven nada que dé sombra. La hora ya avisa por su cuenta y los libros que asoman, al acabar.
-const SIN_SOMBRA = /^(camara|mundo|pulso|foco|lampara|ficha|hoja$|hora$|asoma)/;
+const SIN_SOMBRA = /^(camara|mundo|pulso|foco|lampara|ficha|hoja$|hora$|asoma|plato$)/;
 const enElEncuadre = (o) => {
   const p = o.getWorldPosition(V(0, 0, 0)).project(camara);
   return Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && p.z < 1;
@@ -1140,11 +1211,11 @@ renderer.setAnimationLoop((ahora) => {
     else moverMundo(mundo.lon + inercia.x * dt * 1000, mundo.lat + inercia.y * dt * 1000), (pinta = true);
   }
   if (controles.enabled && controles.update()) pinta = true;
-  if (plato.v > 0 && !quieto && ["fuera", "dentro", "estanteria", "libro", "estudios", "experiencia"].includes(vistaDe(ruta))) {
+  if (plato.v > 0 && elegidoDisco?.u === 1 && !quieto && ["fuera", "dentro", "estanteria", "libro", "estudios", "experiencia"].includes(vistaDe(ruta))) {
     // Con la habitación quieta, el disco solo pide 30 imágenes por segundo, y ninguna si no se ve.
     plantado += dt;
-    if (pinta || (plantado > 0.03 && enElEncuadre(disco))) {
-      disco.rotation.y -= plantado * 3.49 * plato.v; // 33 vueltas por minuto
+    if (pinta || (plantado > 0.03 && enElEncuadre(elegidoDisco.vinilo))) {
+      girarDisco(elegidoDisco, plantado * 3.49 * plato.v); // 33 vueltas por minuto
       plantado = 0;
       pinta = true;
     }

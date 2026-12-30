@@ -22,7 +22,7 @@ Después abre http://localhost:8000
 | `contenido/libros.js` | Libros de la estantería |
 | `contenido/estudios.js` | Fichas de la carpeta de estudios |
 | `contenido/experiencia.js` | Fichas de la carpeta de experiencia laboral |
-| `contenido/musica.js` | El disco del tocadiscos |
+| `contenido/musica.js` | Los discos que hay junto al tocadiscos |
 | `contenido/viajes.js` | Países pintados en el globo terráqueo |
 | `contenido/pizarra.js` | Papeles e hilos de la pizarra de corcho |
 | `contenido/pizarra/` | Fotos de la pizarra; en `mini/`, sus miniaturas para verlas de lejos |
@@ -30,7 +30,7 @@ Después abre http://localhost:8000
 
 Cada archivo explica sus campos al principio. La estantería se recoloca sola: el grosor de cada libro sale de sus páginas.
 
-El tocadiscos pone el sonido del vídeo oficial de YouTube, sin enseñarlo; con él, la onda es un dibujo fijo. Si tienes la canción en MP3, guárdala en `contenido/musica/` y escribe la ruta en el campo `archivo` de `contenido/musica.js`: la onda se dibujará con su volumen real.
+Al elegir un disco, el vinilo sale de su funda y va al tocadiscos mientras la canción carga en silencio; suena cuando baja la aguja. El sonido es el del vídeo oficial de YouTube, sin enseñarlo; con él, la onda es un dibujo fijo. Si tienes una canción en MP3, guárdala en `contenido/musica/` y escribe la ruta en el campo `archivo` de su disco, en `contenido/musica.js`: la onda se dibujará con su volumen real.
 
 El cuadro de encima de la mesa es `contenido/cuadros/everest.webp`; para poner otra foto, que sea igual de alargada (2,8 : 1).
 
@@ -50,7 +50,8 @@ Es una web estática y no hay que compilar nada: GitHub Pages sirve la rama `mai
 - `js/lector.js`: libros y carpetas abiertos, páginas que se pasan y fichas de la pizarra
 - `js/papel.js`: reparte los textos en páginas y los pinta
 - `js/hoja.js`: copia en HTML de esos textos, para el teclado y los lectores de pantalla
-- `js/musica.js`: tocadiscos
+- `js/discos.js`: fundas de los discos y camino del vinilo hasta el plato
+- `js/musica.js`: reproductor del tocadiscos
 - `js/unir.js`: junta las piezas fijas de cada mueble para dibujar menos; lo que se mueva por su cuenta tiene que llevar `userData.suelto` o `accion`
 - `js/nitidez.js`: baja la resolución si el equipo va lento
 - `js/tiempo.js`: hora de Madrid y recorrido del sol y la luna

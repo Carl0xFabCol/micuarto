@@ -237,10 +237,12 @@ const PAPEL = {
   },
 };
 
-function pintar(p, k) {
+export const LEJOS = 6; // píxeles por centímetro de los papeles vistos desde el cuarto
+
+function pintar(p, k, foto) {
   return textura(Math.round(p.w * k), Math.round(p.h * k), (ctx) => {
     ctx.scale(k * TALLA, k * TALLA);
-    PAPEL[p.tipo](ctx, p, p.w / TALLA, p.h / TALLA, p.foto);
+    PAPEL[p.tipo](ctx, p, p.w / TALLA, p.h / TALLA, foto);
   });
 }
 
@@ -339,33 +341,41 @@ export function crearPizarra() {
 
   /* ---------- pintar los papeles: primero pequeños y, al acercarse, con todo el detalle ---------- */
 
-  let talla = 0, cola = null, listas = null;
-  const cargar = () => (listas ??= Promise.all([
-    document.fonts.load("40px Rotulador"), document.fonts.load("40px Maquina"),
-    ...papeles.filter((p) => p.imagen).map((p) => new Promise((fin) => {
-      const i = new Image();
-      i.crossOrigin = "anonymous"; // para poder pintarla en un lienzo aunque las imágenes se sirvan desde otro dominio
-      i.onload = () => ((p.foto = i), fin());
-      i.onerror = () => (console.warn(`pizarra.js: no encuentro la imagen ${p.imagen}`), fin());
-      i.src = "contenido/pizarra/" + p.imagen;
-    })),
-  ]).catch(() => {}));
+  let talla = 0, cola = null;
+  const letras = () => Promise.all([document.fonts.load("40px Rotulador"), document.fonts.load("40px Maquina")]).catch(() => {});
+  const traer = (ruta) => new Promise((fin) => {
+    const i = new Image();
+    i.crossOrigin = "anonymous"; // para poder pintarla en un lienzo aunque las imágenes se sirvan desde otro dominio
+    i.onload = () => fin(i);
+    i.onerror = () => fin(null);
+    i.src = ruta;
+  });
+  // De lejos basta la miniatura; la foto completa solo baja al acercarse a la pizarra (o si no hay miniatura).
+  const entera = (p) => (p.entera ??= traer("contenido/pizarra/" + p.imagen).then((i) => i ?? (console.warn(`pizarra.js: no encuentro la imagen ${p.imagen}`), null)));
+  const mini = (p) => (p.mini ??= traer("contenido/pizarra/mini/" + p.imagen.replace(/\.\w+$/, ".webp")).then((i) => i ?? entera(p)));
 
   // Pinta un papel por turno para que la cámara no dé tirones.
   async function pintarTodo(k, alPintar, antes) {
     if (k <= talla) return;
     talla = k;
     const esta = (cola = {});
-    await cargar();
-    for (const p of papeles.toSorted((a, b) => (b.id === antes) - (a.id === antes))) {
-      if (cola !== esta) return;
-      const viejo = p.malla.material.map;
-      p.malla.material.map = pintar(p, k);
-      if (!viejo) p.malla.material.needsUpdate = true;
-      viejo?.dispose();
-      alPintar();
-      await new Promise((s) => setTimeout(s, 12));
-    }
+    await letras();
+    const tanda = async (lista, k, foto) => {
+      const fotos = lista.map((p) => p.imagen && foto(p));
+      for (const [i, p] of lista.entries()) {
+        const f = await fotos[i];
+        if (cola !== esta) return;
+        const viejo = p.malla.material.map;
+        p.malla.material.map = pintar(p, k, f);
+        if (!viejo) p.malla.material.needsUpdate = true;
+        viejo?.dispose();
+        alPintar();
+        await new Promise((s) => setTimeout(s, 12));
+      }
+    };
+    // Primero las miniaturas de los que aún están en blanco, para no mirar papeles vacíos mientras llegan las fotos.
+    await tanda(papeles.filter((p) => !p.malla.material.map), LEJOS, mini);
+    if (k > LEJOS && cola === esta) await tanda(papeles.toSorted((a, b) => (b.id === antes) - (a.id === antes)), k, entera);
   }
 
   return {

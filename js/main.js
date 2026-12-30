@@ -6,11 +6,12 @@ import { crearHabitacion, PANTALLA } from "./habitacion.js";
 import { crearEstanteria, ESTANTERIA, slug } from "./estanteria.js";
 import { RADIO } from "./globo.js";
 import { crearOrdenador, el } from "./ordenador.js";
-import { CORCHO } from "./pizarra.js";
+import { CORCHO, LEJOS } from "./pizarra.js";
 import { hojaLibro, hojaCarpeta, hojaPieza } from "./hoja.js";
 import { abrirTomo, crearFicha } from "./lector.js";
 import { cargarLetras, luzPapel } from "./papel.js";
 import { crearMusica } from "./musica.js";
+import { crearNitidez } from "./nitidez.js";
 import { horaMadrid, escribirHora, solDeHoy, cieloA } from "./tiempo.js";
 import { resaltar, ventana as tamVentana, pulso } from "./resaltar.js";
 import { texturaHalo, cargarFoto } from "./texturas.js";
@@ -77,7 +78,8 @@ function sin3D() {
   crearOrdenador($("pantalla"));
 }
 
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const DENSIDAD = Math.min(devicePixelRatio, 2);
+renderer.setPixelRatio(DENSIDAD);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false;
@@ -93,7 +95,7 @@ const controles = new OrbitControls(camara, renderer.domElement);
 Object.assign(controles, { enableDamping: true, dampingFactor: 0.07, enablePan: false, minPolarAngle: 0.25, maxPolarAngle: 1.5, rotateSpeed: 0.7 });
 
 await avance(74);
-const [everest] = await Promise.all([cargarFoto("contenido/cuadros/everest.jpg"), document.fonts.load("700 40px Gabarito").catch(() => {}), document.fonts.load("500 40px Gabarito").catch(() => {}), cargarLetras()]);
+const [everest] = await Promise.all([cargarFoto("contenido/cuadros/everest.webp"), document.fonts.load("700 40px Gabarito").catch(() => {}), document.fonts.load("500 40px Gabarito").catch(() => {})]);
 await avance(82);
 const cuarto = crearHabitacion(everest);
 await avance(90);
@@ -689,8 +691,20 @@ function contenidoHoja(r) {
   });
 }
 
+// Las letras de los libros y los papeles bajan cuando la habitación ya se ve. Los textos se reparten midiéndolas,
+// así que quien abre algo antes de que lleguen espera a tenerlas.
+let letras = null, letrasListas = false, pendiente = null;
+const pedirLetras = () => (letras ??= cargarLetras().then(() => (letrasListas = true)));
+const seLee = (v) => ["libro", "estudios", "experiencia", "pista"].includes(v);
+
 async function aplicar(r, ms) {
-  const antes = ruta && vistaDe(ruta), v = vistaDe(r);
+  const v = vistaDe(r);
+  pendiente = r;
+  if (seLee(v) && !letrasListas) {
+    await pedirLetras();
+    if (pendiente !== r || ruta === r) return;
+  }
+  const antes = ruta && vistaDe(ruta);
   ruta = r;
   if (antes === "dentro" && v !== "fuera") vuelta = { desde: camara.position.clone(), hacia: controles.target.clone() };
   if (v === "fuera") vuelta = null;
@@ -823,7 +837,7 @@ function etiquetar(o, e) {
 function asomar(tomo, cuanto) {
   const z0 = tomo.position.z, z1 = tomo.userData.sitio.p.z + cuanto;
   if (activas.has("tomo-" + tomo.uuid) || tomo.parent !== estanteria.grupo) return;
-  animar("asoma-" + tomo.uuid, 180, (t) => tomo.parent === estanteria.grupo && !activas.has("tomo-" + tomo.uuid) && (tomo.position.z = z0 + (z1 - z0) * t));
+  animar("asoma-" + tomo.uuid, 180, (t) => tomo.parent === estanteria.grupo && !activas.has("tomo-" + tomo.uuid) && (tomo.position.z = z0 + (z1 - z0) * t)).then(() => (sombraSucia = sucio = true));
 }
 
 /* ---------- resaltar lo que se puede tocar ---------- */
@@ -1045,10 +1059,18 @@ addEventListener("resize", () => {
 
 let paredesListas = quieto;
 let ultimo = performance.now();
+let plantado = 0; // segundos que lleva el disco sin girar en pantalla
+const nitidez = crearNitidez(DENSIDAD, (d) => renderer.setPixelRatio(d));
+// Animaciones que no mueven nada que dé sombra. La hora ya avisa por su cuenta y los libros que asoman, al acabar.
+const SIN_SOMBRA = /^(camara|mundo|pulso|foco|lampara|ficha|hoja$|hora$|asoma)/;
+const enElEncuadre = (o) => {
+  const p = o.getWorldPosition(V(0, 0, 0)).project(camara);
+  return Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && p.z < 1;
+};
 renderer.setAnimationLoop((ahora) => {
   const dt = Math.min((ahora - ultimo) / 1000, 0.05);
   ultimo = ahora;
-  let mueve = [...activas.keys()].some((c) => c !== "camara" && !c.startsWith("mundo") && c !== "pulso" && c !== "foco"), pinta = sucio || activas.size > 0;
+  let mueve = [...activas.keys()].some((c) => !SIN_SOMBRA.test(c)), pinta = sucio || activas.size > 0;
   sucio = false;
   avanzar(ahora);
   if (inercia?.suelto) {
@@ -1060,8 +1082,14 @@ renderer.setAnimationLoop((ahora) => {
   }
   if (controles.enabled && controles.update()) pinta = true;
   if (plato.v > 0 && !quieto && ["fuera", "dentro", "estanteria", "libro", "estudios", "experiencia"].includes(vistaDe(ruta))) {
-    disco.rotation.y -= dt * 3.49 * plato.v; // 33 vueltas por minuto
-    pinta = true;
+    // Con la habitación quieta, el disco solo pide 30 imágenes por segundo, y ninguna si no se ve.
+    plantado += dt;
+    if (pinta || (plantado > 0.03 && enElEncuadre(disco))) {
+      disco.rotation.y -= plantado * 3.49 * plato.v; // 33 vueltas por minuto
+      plantado = 0;
+      pinta = true;
+    }
+    plantado = Math.min(plantado, 0.05);
   }
   for (const p of cuarto.paredes) {
     const meta = paredesListas && p.fuera(camara.position) <= 0 ? 1 : 0;
@@ -1072,6 +1100,7 @@ renderer.setAnimationLoop((ahora) => {
     p.g.scale.y = 0.036 + 0.964 * suave(p.h);
     p.g.children.forEach((c, i) => i > 3 && (c.visible = p.h > 0.04));
   }
+  nitidez(ahora, mueve || pinta);
   if (mueve || pinta) {
     if (mueve || sombraSucia) renderer.shadowMap.needsUpdate = true;
     sombraSucia = false;
@@ -1087,8 +1116,10 @@ renderer.setAnimationLoop((ahora) => {
 /* ---------- entrada: se levantan las paredes y caen los muebles ---------- */
 
 const inicio = leerRuta();
+if (seLee(vistaDe(inicio))) await pedirLetras();
 terminar();
-setTimeout(() => repintarPizarra(6), quieto || inicio !== "fuera" ? 300 : 3200);
+pedirLetras();
+setTimeout(() => repintarPizarra(LEJOS), quieto || inicio !== "fuera" ? 300 : 3200);
 if (inicio === "fuera" && !quieto) {
   const { desde, hacia } = encuadre("fuera");
   camara.position.copy(desde).sub(hacia).applyAxisAngle(V(0, 1, 0), 0.75).multiplyScalar(1.12).add(hacia);

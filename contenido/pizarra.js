@@ -4,6 +4,7 @@
 // x, y      centímetros desde el centro del corcho: x a la derecha, y hacia arriba. El corcho mide 310 × 160.
 // giro      grados. ancho: centímetros (opcional)
 // imagen    archivo de contenido/pizarra/. Para cambiar una foto, sustituye el archivo o pon aquí otro nombre.
+//           Si la sustituyes, borra también su miniatura de contenido/pizarra/mini/ (sin ella se usa la foto completa).
 // pie       lo escrito a mano bajo una foto. rojo: lo escrito en rojo encima
 // papel     lo que se lee en el propio documento. texto: lo que sale en la hoja al acercarse
 // dibujo    uno de los dibujos de js/pizarra.js: reticula, holografia, caminos, desdoblamiento, regresion, arbol

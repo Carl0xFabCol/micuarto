@@ -39,6 +39,15 @@ export const piezas = {
     ],
     credito: "In the photo, Purkinje neurons drawn by Santiago Ramón y Cajal (1899). Public domain.",
   },
+  bentov: {
+    subtitulo: "Inventor and mystic. Humenné, Czechoslovakia, 1923 – Chicago, 1979",
+    texto: [
+      "With no university degree, he designed Israel's first rocket in 1948 and a steerable cardiac catheter in 1967. To make it he founded the company Medi-Tech with John Abele, from which Boston Scientific was born.",
+      "He meditated, and attached electrodes to his head to see how his brain responded to different frequencies. In 1977 he gathered his ideas in Stalking the Wild Pendulum: consciousness permeates everything, and the body is an oscillator that can be tuned.",
+      "He died on 25 May 1979 in the crash of American Airlines Flight 191. In 1983 the United States Army report on the Gateway Process, now available in the CIA archive, drew on his models.",
+    ],
+    credito: "In the photo, Foucault's pendulum in El mundo físico, by Amédée Guillemin (1882). Fondo Antiguo de la Universidad de Sevilla, Wikimedia Commons, CC BY 2.0 (cropped).",
+  },
   maldacena: {
     subtitulo: "Theoretical physicist. Buenos Aires, 1968",
     texto: [
@@ -139,6 +148,22 @@ export const piezas = {
       "In 1994 he published in Physics Essays an experiment with couples who meditated together: he claimed to find in one the electrical response to flashes that only the other saw. It has not become an established scientific result.",
     ],
   },
+  pendulo: {
+    titulo: "The wild pendulum", pie: "where does it go at rest?",
+    texto: [
+      "A pendulum stops twice in every swing, for an instant at each end. According to Bentov, at that point of rest it stops being material and expands into space at an almost infinite speed.",
+      "Since the body and its atoms also oscillate, we would leave and come back many times a second without noticing. In an altered state of consciousness, subjective time would stretch enough to look at what is there: the absolute, fixed and invisible, from which everything that vibrates comes.",
+      "That the pendulum stops at each end is high school physics. That it leaves space at that instant is not: nobody has observed it.",
+    ],
+  },
+  diapason: {
+    titulo: "The body is a tuning fork", pie: "7 times a second", subtitulo: "Micromotions of the body, Itzhak Bentov, 1976",
+    texto: [
+      "With a device similar to a seismograph, Bentov recorded the tremor that each heartbeat leaves in the body. In normal breathing, the pulse going down the aorta collides with the echo that bounces back from where it forks, in the lower abdomen.",
+      "In meditation, he said, the two fall into step and the whole body vibrates about seven times a second. That wave would reach the brain and travel along the cortex, starting from the area for the feet: this was how he explained the rising of kundalini.",
+      "He published it in a book on kundalini by the physician Lee Sannella. It is a suggestive model, not a confirmed result.",
+    ],
+  },
   holograma: {
     titulo: "The holographic universe", pie: "the edge knows it all", subtitulo: "AdS/CFT correspondence, 1997",
     texto: [
@@ -198,6 +223,12 @@ export const hilos = {
   "Su teoría": "His theory",
   "La lattice es una red": "The lattice is a web",
   "El espacio emerge de las conexiones": "Space emerges from connections",
+  "La conciencia, con electrodos": "Consciousness, with electrodes",
+  "También imaginó un universo holograma": "He also imagined a hologram universe",
+  "Su experimento": "His experiment",
+  "Del latido a la conciencia": "From heartbeat to consciousness",
+  "Otro hueco entre dos instantes": "Another gap between two instants",
+  "Lo absoluto y lo que vibra: Brahman y maya": "The absolute and what vibrates: Brahman and maya",
   "Su conjetura": "His conjecture",
   "Su método": "His method",
   "Todas las historias a la vez": "Every history at once",

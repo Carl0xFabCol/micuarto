@@ -137,6 +137,80 @@ const DIBUJOS = {
     }
     escribir(ctx, "?", cx + 0.1, cy + 1, 3, { color: ROJO });
   },
+  pendulo(ctx) {
+    const px = 14, py = 4.7, l = 9.6, en = (a, r = l) => [px + Math.sin(a) * r, py + Math.cos(a) * r], A = 0.95;
+    ctx.strokeStyle = TINTA;
+    ctx.lineWidth = 0.3;
+    trazo(ctx, [[11.6, py], [16.4, py]]);
+    ctx.lineWidth = 0.09;
+    ctx.setLineDash([0.45, 0.4]);
+    trazo(ctx, serie(40, (t) => en(-A + 2 * A * t)));
+    ctx.setLineDash([]);
+    // Las posiciones se juntan hacia los extremos, donde va más despacio.
+    for (let i = 1; i < 8; i++) {
+      const a = -A * Math.cos((i / 8) * Math.PI), [x, y] = en(a);
+      ctx.strokeStyle = "rgba(35,49,95,.35)";
+      trazo(ctx, [[px, py], [x, y]]);
+      punto(ctx, x, y, 0.62, "#fbfaf2");
+      ctx.beginPath();
+      ctx.arc(x, y, 0.62, 0, 7);
+      ctx.stroke();
+    }
+    for (const s of [-1, 1]) {
+      const [x, y] = en(s * A);
+      ctx.strokeStyle = TINTA;
+      ctx.lineWidth = 0.16;
+      trazo(ctx, [[px, py], [x, y]]);
+      ctx.strokeStyle = ROJO;
+      ctx.lineWidth = 0.12;
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * 6.2832, r = i % 2 ? 2.2 : 2.9;
+        trazo(ctx, [[x + Math.cos(a) * 1.35, y + Math.sin(a) * 1.35], [x + Math.cos(a) * r, y + Math.sin(a) * r]]);
+      }
+      punto(ctx, x, y, 0.95, ROJO);
+      escribir(ctx, tr("reposo"), x - s * 0.9, y + 5.2, 2.2, { color: ROJO });
+    }
+    escribir(ctx, tr("movimiento"), px, py + l + 3, 2, { max: 8 });
+  },
+  diapason(ctx) {
+    // Alguien sentado, meditando
+    ctx.strokeStyle = TINTA;
+    ctx.lineWidth = 0.18;
+    ctx.beginPath();
+    ctx.ellipse(7.5, 6.5, 1.65, 1.95, 0, 0, 7);
+    ctx.stroke();
+    const curva = (...p) => (ctx.beginPath(), ctx.moveTo(p[0], p[1]), ctx.bezierCurveTo(...p.slice(2)), ctx.stroke());
+    for (const s of [-1, 1]) {
+      const x = (d) => 7.5 + s * d;
+      curva(x(0.7), 8.3, x(0.8), 9.4, x(2.9), 8.9, x(3.2), 10.4);
+      curva(x(3.2), 10.4, x(3.6), 12.6, x(4.6), 13.8, x(4.7), 15.6);
+      curva(x(2), 10.9, x(1.9), 12.6, x(1.9), 13.6, x(2.2), 14.9);
+      curva(x(2.2), 14.9, x(4.2), 14.6, x(6.2), 15.8, x(5.6), 17.1);
+      curva(x(5.6), 17.1, x(4.4), 18.2, x(1), 17.4, x(-1.6), 16.4);
+    }
+    // El latido baja hasta donde la aorta se bifurca y su eco sube hasta la cabeza
+    ctx.strokeStyle = ROJO;
+    ctx.lineWidth = 0.2;
+    trazo(ctx, serie(40, (t) => [7.5 + Math.sin(t * 18.85) * 0.32, 8 + t * 6.2]));
+    for (const s of [-1, 1]) trazo(ctx, [[7.5, 14.2], [7.5 + s * 1.1, 15.7]]);
+    ctx.fillStyle = ROJO;
+    ctx.beginPath();
+    ctx.moveTo(8.1, 11.9);
+    ctx.bezierCurveTo(6.4, 10.6, 7.2, 9.4, 8.1, 10.3);
+    ctx.bezierCurveTo(9, 9.4, 9.8, 10.6, 8.1, 11.9);
+    ctx.fill();
+    ctx.lineWidth = 0.1;
+    for (const r of [0.45, 0.9]) ctx.beginPath(), ctx.arc(7.5, 6.3, r, 0, 7), ctx.stroke();
+    // Lo que registraba el aparato
+    escribir(ctx, tr("respirando"), 20.7, 6.4, 2.1);
+    ctx.strokeStyle = TINTA;
+    ctx.lineWidth = 0.14;
+    trazo(ctx, serie(160, (t) => [15.4 + 10.6 * t, 9.1 + (Math.sin(t * 31) * 0.55 + Math.sin(t * 53 + 1) * 0.6 + Math.sin(t * 87) * 0.4) * (0.55 + 0.45 * Math.sin(t * 13))]));
+    escribir(ctx, tr("meditando"), 20.7, 13.7, 2.1, { color: ROJO });
+    ctx.strokeStyle = ROJO;
+    ctx.lineWidth = 0.18;
+    trazo(ctx, serie(160, (t) => [15.4 + 10.6 * t, 16.4 - Math.sin(t * 43.98) * 1.3]));
+  },
   arbol(ctx) {
     const S = [[11, 5.2, "Kéter"], [17, 9, "Jojmá"], [5, 9, "Biná"], [17, 16.4, "Jésed"], [5, 16.4, "Guevurá"], [11, 20, "Tiféret"], [17, 24, "Nétsaj"], [5, 24, "Hod"], [11, 28, "Yesod"], [11, 34, "Maljut"]];
     const L = [[0, 1], [0, 2], [0, 5], [1, 2], [1, 3], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5], [3, 6], [4, 5], [4, 7], [5, 6], [5, 7], [5, 8], [6, 7], [6, 8], [6, 9], [7, 8], [7, 9], [8, 9]];

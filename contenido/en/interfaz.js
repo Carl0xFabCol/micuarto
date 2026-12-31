@@ -54,5 +54,6 @@ export default {
   "borde": "edge", "sin gravedad": "no gravity", "dentro": "inside", "con gravedad": "with gravity",
   "yo": "me", "mi doble": "my double", "aperturas": "openings",
   "ahora": "now", "juventud": "youth", "infancia": "childhood", "vientre": "womb",
+  "reposo": "rest", "movimiento": "motion", "respirando": "breathing", "meditando": "meditating",
   "Kéter": "Keter", "Jojmá": "Chokhmah", "Biná": "Binah", "Jésed": "Chesed", "Guevurá": "Gevurah", "Tiféret": "Tiferet", "Nétsaj": "Netzach", "Hod": "Hod", "Yesod": "Yesod", "Maljut": "Malkhut",
 };
